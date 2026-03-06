@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-dashboard.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2 class="logo">Stroke System</h2>
+
+            <ul>
+                <li class="active"><a href="/admin-dashboard">Dashboard</a></li>
+                <li><a href="/admin-patients">View Patients</a></li>
+                <li><a href="/doctors">Manage Doctors</a></li>
+                <li><a href="/assign-patients">Assign Patients</a></li>
+                <li><a href="/manage-admins">Manage Admins</a></li>
+                <li style="margin-top: 30px;"><a href="/logout" style="color: #e74c3c;">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+
+            <div class="header">
+                <h1>Admin Dashboard</h1>
+                <p>Full system control panel</p>
+            </div>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Total Patients</h3>
+                    <p>{{ total_patients }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Doctors</h3>
+                    <p>{{ total_doctors }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Predictions</h3>
+                    <p>{{ total_predictions }}</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

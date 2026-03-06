@@ -1,0 +1,40 @@
+import sys
+import pandas as pd
+import joblib
+import json
+import os
+
+# Load saved models
+model = joblib.load("stroke_model.pkl")
+preprocessor = joblib.load("preprocessor.pkl")
+selected_features = joblib.load("selected_features.pkl")
+
+# --- Read JSON file path ---
+if len(sys.argv) < 2:
+    print(json.dumps({"error": "No input file received"}))
+    sys.exit(1)
+
+json_file_path = sys.argv[1]
+if not os.path.exists(json_file_path):
+    print(json.dumps({"error": "JSON file not found"}))
+    sys.exit(1)
+
+# Load JSON data
+try:
+    with open(json_file_path, "r") as f:
+        input_data = json.load(f)
+except Exception as e:
+    print(json.dumps({"error": f"Invalid JSON input: {str(e)}"}))
+    sys.exit(1)
+
+# Convert to DataFrame
+df = pd.DataFrame([input_data])
+
+# Predict
+X_proc = preprocessor.transform(df[selected_features])
+prediction = model.predict(X_proc)[0]
+probability = model.predict_proba(X_proc)[0][1]
+
+# Output
+result = {"prediction": int(prediction), "probability": float(probability)}
+print(json.dumps(result))

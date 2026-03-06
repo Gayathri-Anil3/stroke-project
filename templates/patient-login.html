@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Login - Stroke Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-dark);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .error-msg {
+            background: #ffe5e5;
+            color: #d63031;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .auth-links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+
+        .auth-links a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body style="background: linear-gradient(135deg, #f0f4f8, #d9e2ec);">
+
+    <nav class="navbar glass-effect" style="position: absolute; width: 100%; top:0;">
+        <div class="logo">
+            <span class="logo-icon">🩺</span> StrokePredict
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">Home</a></li>
+        </ul>
+    </nav>
+
+    <div class="auth-container glass-effect">
+        <h2>Welcome Back</h2>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 30px;">
+            Log in to continue your assessment.
+        </p>
+
+        {% if message %}
+        <div class="error-msg">{{ message }}</div>
+        {% endif %}
+
+        <form action="/patient-login" method="POST">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" class="form-control" required placeholder="john@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" class="form-control" required placeholder="••••••••">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                Secure Login
+            </button>
+        </form>
+
+        <div class="auth-links">
+            Don't have an account? <a href="/patient-register">Register Here</a>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

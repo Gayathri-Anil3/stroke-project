@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Risk Report - {{ patient_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .report-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .report-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .report-header .date {
+            opacity: 0.8;
+            font-size: 0.95rem;
+        }
+
+        /* Section Cards */
+        .section {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+        }
+
+        .section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2 .icon {
+            font-size: 1.4rem;
+        }
+
+        /* 1. Patient Info */
+        .patient-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {}
+
+        .info-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* 2. Risk Result Card */
+        .risk-card {
+            text-align: center;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .risk-card.high-risk {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 2px solid #fca5a5;
+        }
+
+        .risk-card.low-risk {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            border: 2px solid #86efac;
+        }
+
+        .risk-level-text {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .high-risk .risk-level-text {
+            color: var(--danger);
+        }
+
+        .low-risk .risk-level-text {
+            color: var(--success);
+        }
+
+        .risk-probability {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .risk-output {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* 3. Progress Bar */
+        .progress-section {
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: #e2e8f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 1.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .fill-high {
+            background: linear-gradient(90deg, #f97316, #ef4444);
+        }
+
+        .fill-low {
+            background: linear-gradient(90deg, #22c55e, #10b981);
+        }
+
+        .progress-label {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 10px;
+        }
+
+        /* 4. Risk Factors */
+        .factor-list {
+            list-style: none;
+        }
+
+        .factor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: #f8fafc;
+        }
+
+        .factor-name {
+            font-weight: 500;
+        }
+
+        .impact-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .impact-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .impact-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        /* 5. Health Metrics Table */
+        .metrics-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .metrics-table th,
+        .metrics-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .metrics-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metrics-table td {
+            font-weight: 500;
+        }
+
+        .metrics-table tr:hover {
+            background: #f8fafc;
+        }
+
+        /* 6. Recommendations */
+        .rec-list {
+            list-style: none;
+            counter-reset: rec;
+        }
+
+        .rec-item {
+            padding: 12px 16px 12px 50px;
+            position: relative;
+            margin-bottom: 8px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .rec-item::before {
+            counter-increment: rec;
+            content: counter(rec);
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #92400e;
+        }
+
+        .disclaimer strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .report-container {
+                margin: 0;
+                max-width: 100%;
+            }
+
+            .section {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .report-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .risk-level-text {
+                font-size: 1.6rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="report-container">
+
+        <!-- Report Header -->
+        <div class="report-header">
+            <div>
+                <h1>🩺 Stroke Risk Assessment Report</h1>
+                <p class="date">Generated on {{ prediction_date }}</p>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 0.85rem; opacity: 0.8;">Report ID</div>
+                <div style="font-weight: 700;">#P{{ patient_id }}-{{ prediction_date[:2] }}</div>
+            </div>
+        </div>
+
+        <!-- 1. Patient Information -->
+        <div class="section">
+            <h2><span class="icon">👤</span> Patient Information</h2>
+            <div class="patient-info-grid">
+                <div class="info-item">
+                    <div class="info-label">Patient Name</div>
+                    <div class="info-value">{{ patient_name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Patient ID</div>
+                    <div class="info-value">P{{ patient_id }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Age</div>
+                    <div class="info-value">{{ age }} years</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Gender</div>
+                    <div class="info-value">{{ gender }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Prediction Date</div>
+                    <div class="info-value">{{ prediction_date }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Main Risk Result Card -->
+        <div class="risk-card {{ 'high-risk' if prediction == 1 else 'low-risk' }}">
+            <div class="risk-level-text">
+                {% if prediction == 1 %}
+                ⚠️ HIGH RISK
+                {% else %}
+                ✅ LOW RISK
+                {% endif %}
+            </div>
+            <div class="risk-probability">
+                Probability of Stroke: <strong>{{ probability }}%</strong>
+            </div>
+            <div class="risk-output">
+                Prediction Output: {{ prediction }} ({{ risk_label }})
+            </div>
+        </div>
+
+        <!-- 3. Probability Visualization -->
+        <div class="section progress-section">
+            <h2><span class="icon">📊</span> Stroke Probability</h2>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill {{ 'fill-high' if prediction == 1 else 'fill-low' }}"
+                    style="width: {{ probability }}%;">
+                    {{ probability }}%
+                </div>
+            </div>
+            <div class="progress-label" style="color: {{ '#ef4444' if prediction == 1 else '#10b981' }};">
+                {{ probability }}%
+            </div>
+            <p style="color: var(--text-muted); margin-top: 5px;">
+                {% if probability >= 70 %}Critically high stroke probability detected.
+                {% elif probability >= 50 %}Elevated stroke probability — medical attention recommended.
+                {% elif probability >= 30 %}Moderate risk — lifestyle modifications suggested.
+                {% else %}Low probability — continue healthy habits.
+                {% endif %}
+            </p>
+        </div>
+
+        <!-- 4. Top Risk Factors -->
+        {% if risk_factors %}
+        <div class="section">
+            <h2><span class="icon">⚡</span> Top Risk Factors</h2>
+            <ul class="factor-list">
+                {% for rf in risk_factors %}
+                <li class="factor-item">
+                    <span class="factor-name">{{ rf.factor }}</span>
+                    <span class="impact-badge {{ 'impact-high' if rf.impact == 'High' else 'impact-medium' }}">
+                        {{ rf.impact }} Impact
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- 5. Health Metrics Summary -->
+        <div class="section">
+            <h2><span class="icon">🔬</span> Health Metrics Summary</h2>
+            <table class="metrics-table">
+                <thead>
+                    <tr>
+                        <th>Metric</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>BMI</td>
+                        <td>{{ bmi }}</td>
+                        <td>{{ '🔴 Obese' if bmi > 30 else ('🟡 Overweight' if bmi > 25 else '🟢 Normal') }}</td>
+                    </tr>
+                    <tr>
+                        <td>Systolic BP</td>
+                        <td>{{ systolic }} mmHg</td>
+                        <td>{{ '🔴 High' if systolic > 140 else ('🟡 Elevated' if systolic > 120 else '🟢 Normal') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Diastolic BP</td>
+                        <td>{{ diastolic }} mmHg</td>
+                        <td>{{ '🔴 High' if diastolic > 90 else ('🟡 Elevated' if diastolic > 80 else '🟢 Normal') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>HbA1c</td>
+                        <td>{{ hba1c }}%</td>
+                        <td>{{ '🔴 Diabetic' if hba1c > 6.5 else ('🟡 Pre-diabetic' if hba1c > 5.7 else '🟢 Normal') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Avg Glucose</td>
+                        <td>{{ avg_glucose }} mg/dL</td>
+                        <td>{{ '🔴 High' if avg_glucose > 200 else ('🟡 Elevated' if avg_glucose > 140 else '🟢 Normal')
+                            }}</td>
+                    </tr>
+                    <tr>
+                        <td>Fasting Glucose</td>
+                        <td>{{ fasting_glucose }} mg/dL</td>
+                        <td>{{ '🔴 High' if fasting_glucose > 126 else ('🟡 Elevated' if fasting_glucose > 100 else '🟢
+                            Normal') }}</td>
+                    </tr>
+                    <tr>
+                        <td>LDL Cholesterol</td>
+                        <td>{{ ldl }} mg/dL</td>
+                        <td>{{ '🔴 High' if ldl > 160 else ('🟡 Borderline' if ldl > 130 else '🟢 Normal') }}</td>
+                    </tr>
+                    <tr>
+                        <td>HDL Cholesterol</td>
+                        <td>{{ hdl }} mg/dL</td>
+                        <td>{{ '🔴 Low' if hdl < 40 else '🟢 Normal' }}</td>
+                    </tr>
+                    <tr>
+                        <td>Triglycerides</td>
+                        <td>{{ triglycerides }} mg/dL</td>
+                        <td>{{ '🔴 High' if triglycerides > 200 else ('🟡 Borderline' if triglycerides > 150 else '🟢
+                            Normal') }}</td>
+                    </tr>
+                    <tr>
+                        <td>Total Cholesterol</td>
+                        <td>{{ total_cholesterol }} mg/dL</td>
+                        <td>{{ '🔴 High' if total_cholesterol > 240 else ('🟡 Borderline' if total_cholesterol > 200
+                            else '🟢 Normal') }}</td>
+                    </tr>
+                    <tr>
+                        <td>Stress Level</td>
+                        <td>{{ stress_level }}</td>
+                        <td>{{ '🔴' if stress_level == 'High' else ('🟡' if stress_level == 'Moderate' else '🟢') }} {{
+                            stress_level }}</td>
+                    </tr>
+                    <tr>
+                        <td>Physical Activity</td>
+                        <td>{{ physical_activity }}</td>
+                        <td>{{ '🟢' if physical_activity == 'High' else ('🟡' if physical_activity == 'Moderate' else
+                            '🔴') }} {{ physical_activity }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 6. AI Recommendations -->
+        <div class="section">
+            <h2><span class="icon">💡</span> AI-Generated Recommendations</h2>
+            <ol class="rec-list">
+                {% for rec in recommendations %}
+                <li class="rec-item">{{ rec }}</li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer">
+            <strong>⚠️ Medical Disclaimer</strong>
+            This report is generated by an AI-based prediction system for informational and educational purposes only.
+            It does NOT constitute a medical diagnosis. Always consult a qualified healthcare professional for
+            medical advice, diagnosis, or treatment. Do not disregard professional medical advice based on this report.
+        </div>
+
+        <!-- 8. Download & 9. Navigation Buttons -->
+        <div class="button-group no-print">
+            <button onclick="window.print()" class="btn btn-success">📄 Download / Print Report</button>
+            <a href="/predict-stroke" class="btn btn-primary">🔄 New Prediction</a>
+            <a href="/" class="btn btn-outline">🏠 Home</a>
+            <a href="/patient-logout" class="btn btn-danger">🚪 Logout</a>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

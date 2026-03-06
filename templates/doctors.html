@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Doctors Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin-dashboard.css') }}">
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <div class="sidebar">
+            <h2 class="logo">Stroke System</h2>
+
+            <ul>
+                <li><a href="/admin-dashboard">Dashboard</a></li>
+                <li><a href="/admin-patients">View Patients</a></li>
+                <li class="active"><a href="/doctors">Manage Doctors</a></li>
+                <li><a href="/assign-patients">Assign Patients</a></li>
+                <li><a href="/manage-admins">Manage Admins</a></li>
+                <li style="margin-top: 30px;"><a href="/logout" style="color: #e74c3c;">Logout</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+
+            <div class="header">
+                <h1>Doctors Management</h1>
+                <p>Register & Control Doctors</p>
+            </div>
+
+
+            <!-- ✅ GENERATED PASSWORD MESSAGE GOES HERE -->
+            {% if generated_password %}
+            <div class="highlight">
+                Login Created for <strong>{{ generated_user }}</strong><br>
+                Generated Password: <strong>{{ generated_password }}</strong>
+            </div>
+            {% endif %}
+
+
+            <!-- Register Doctor -->
+            <div class="card">
+                <h3>Register Doctor</h3>
+
+                <form method="POST" action="/add-doctor">
+                    <input type="text" name="username" placeholder="Doctor Name" required>
+                    <select name="specialization" required>
+                        <option value="">Select Department</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Neurology">Neurology</option>
+                    </select>
+                    <input type="email" name="email" placeholder="Email" required>
+                    <input type="text" name="phone" placeholder="Phone" required>
+
+                    <button type="submit">Add Doctor</button>
+                </form>
+            </div>
+
+            <!-- Doctors Table -->
+            <div class="card">
+                <h3>Doctors List</h3>
+
+                <table>
+                    <tr>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td>{{ doctor.username }}</td>
+                        <td>{{ doctor.specialization }}</td>
+                        <td>{{ doctor.email }}</td>
+                        <td>{{ doctor.status }}</td>
+                        <td>
+                            <a href="/toggle-doctor/{{ doctor.id }}">
+                                Toggle Status
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

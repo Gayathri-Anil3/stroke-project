@@ -1,0 +1,137 @@
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f7fb;
+}
+
+.dashboard {
+    display: flex;
+    height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background: linear-gradient(to bottom, #0a4ea3, #1e88e5);
+    color: white;
+    padding-top: 20px;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar ul li {
+    padding: 15px 20px;
+    cursor: pointer;
+}
+
+.sidebar ul li:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.sidebar ul li.active {
+    background: rgba(255,255,255,0.2);
+}
+
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 30px;
+}
+
+.header h1 {
+    margin: 0;
+    color: #0a4ea3;
+}
+
+.header p {
+    margin-top: 5px;
+    color: #666;
+}
+
+/* Cards */
+.cards {
+    display: flex;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.card {
+    flex: 1;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+    margin: 0;
+    color: #0a4ea3;
+}
+
+.card p {
+    font-size: 28px;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* Doctors Table Styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+th {
+    background: #eef3fb;
+    color: #0a4ea3;
+    text-align: left;
+    padding: 16px 22px;
+    font-weight: 600;
+}
+
+td {
+    padding: 16px 22px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+
+td:nth-child(1) { width: 25%; }  /* Name */
+td:nth-child(2) { width: 20%; }  /* Specialization */
+td:nth-child(3) { width: 30%; }  /* Email */
+td:nth-child(4) { width: 10%; }  /* Status */
+td:nth-child(5) { width: 15%; }  /* Action */
+
+td a {
+    text-decoration: none;
+    background: #0a4ea3;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+td a:hover {
+    background: #083b7d;
+}

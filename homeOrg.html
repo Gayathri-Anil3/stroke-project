@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Risk Prediction</title>
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <!-- Dynamic Background Elements -->
+    <div class="bg-shape shape1"></div>
+    <div class="bg-shape shape2"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar glass-effect">
+        <div class="logo">
+            <span class="logo-icon">🩺</span> StrokePredict
+        </div>
+        <ul class="nav-links">
+            <li><a href="/" class="active">Home</a></li>
+            <li><a href="about.html">About Stroke</a></li>
+            <li><a href="/admin-login" class="nav-btn admin-btn">Admin Portal</a></li>
+            <li><a href="/doctor-login" class="nav-btn doctor-btn">Doctor Portal</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text glass-effect fade-in-up">
+                <div class="badge">AI-Powered Analysis</div>
+                <h1>Take Control of Your <span class="highlight">Neurological Health</span></h1>
+                <p>
+                    Assess your personal stroke risk in minutes by analyzing key factors
+                    from your lifestyle, medical history, and health indicators. Early detection saves lives.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="/patient-login" class="btn btn-primary pulse-btn">
+                        Get Started Now <span class="arrow">→</span>
+                    </a>
+                    <a href="#learn-more" class="btn btn-secondary">Learn How It Works</a>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-num">99%</span>
+                        <span class="stat-desc">Accuracy</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-num">Fast</span>
+                        <span class="stat-desc">Results</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-image fade-in-right">
+                <img src="images/brain.png" alt="AI Brain Analysis"
+                    onerror="this.src='https://cdn-icons-png.flaticon.com/512/3063/3063223.png'">
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Cards Section -->
+    <section id="learn-more" class="features">
+        <div class="section-title fade-in-up">
+            <h2>Why Monitor Your Risk?</h2>
+            <p>Knowledge is your best defense against neurological emergencies.</p>
+        </div>
+
+        <div class="cards">
+            <div class="card glass-effect hover-float">
+                <div class="card-icon">⚡</div>
+                <h3>Identify Risk Factors</h3>
+                <p>Understand how your daily habits and underlying medical conditions might be increasing your
+                    vulnerability to strokes.</p>
+            </div>
+
+            <div class="card glass-effect hover-float delay-1">
+                <div class="card-icon">🛡️</div>
+                <h3>Prevention Tips</h3>
+                <p>Receive actionable, scientifically backed recommendations on simple lifestyle changes to drastically
+                    reduce your risk.</p>
+            </div>
+
+            <div class="card glass-effect hover-float delay-2">
+                <div class="card-icon">📊</div>
+                <h3>Track Insights</h3>
+                <p>Generated reports are easy to understand but comprehensive enough to share directly with your primary
+                    care physician.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="glass-effect footer-content">
+            <p>© 2026 Stroke Prediction System. Empowering proactive health management.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Simple intersection observer to trigger animations when scrolling into view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up, .fade-in-right, .hover-float').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Ensure they show immediately if already in viewport
+        setTimeout(() => {
+            document.querySelectorAll('.fade-in-up, .fade-in-right, .hover-float').forEach(el => {
+                el.classList.add('visible');
+            });
+        }, 100);
+    </script>
+</body>
+
+</html>
