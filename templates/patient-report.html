@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Report — Doctor Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --danger: #ef4444;
+            --success: #10b981;
+            --bg: #f8f9fa;
+            --sidebar: #1e1b4b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--sidebar);
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar .logo span {
+            color: #818cf8;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #a5b4fc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-size: 0.92rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(99, 102, 241, 0.25);
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        /* Patient header */
+        .patient-header {
+            background: white;
+            border-radius: 18px;
+            padding: 28px 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .patient-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .patient-meta h2 {
+            font-size: 1.4rem;
+            color: #1e1b4b;
+            font-weight: 800;
+        }
+
+        .patient-meta p {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        .risk-pill {
+            margin-left: auto;
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 18px;
+            padding: 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-card h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 12px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .data-item {}
+
+        .data-item .dlabel {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-item .dvalue {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-top: 2px;
+        }
+
+        /* Prescription section */
+        .rx-list {
+            list-style: none;
+        }
+
+        .rx-item {
+            padding: 14px 16px;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .rx-item .rx-notes {
+            color: #374151;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .rx-item .rx-date {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .add-rx-form {
+            background: #f0f4ff;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .add-rx-form label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .add-rx-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 90px;
+            transition: border-color 0.2s;
+        }
+
+        .add-rx-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-save {
+            margin-top: 12px;
+            padding: 11px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-save:hover {
+            opacity: 0.9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 24px;
+            color: #94a3b8;
+            font-size: 0.88rem;
+        }
+
+        /* History table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+        }
+
+        th {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .badge-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">🩺 Doctor<span>Panel</span></div>
+        <ul>
+            <li><a href="/doctor-dashboard">🏠 Dashboard</a></li>
+            <li><a href="/doctor-logout" style="color:#fca5a5; margin-top:40px;">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <a href="#" onclick="history.back(); return false;" class="back-link">← Back</a>
+
+        <!-- Patient Header -->
+        <div class="patient-header">
+            <div class="patient-avatar">👤</div>
+            <div class="patient-meta">
+                <h2>{{ patient.name }}</h2>
+                <p>{{ patient.email }} {% if patient.phone %}· {{ patient.phone }}{% endif %}</p>
+            </div>
+            {% if prediction %}
+            <div class="risk-pill {% if prediction.risk_level == 'High Risk' %}risk-high{% else %}risk-low{% endif %}">
+                {% if prediction.risk_level == 'High Risk' %}⚠️{% else %}✅{% endif %} {{ prediction.risk_level }}
+                &nbsp;·&nbsp; {{ prediction.probability_pct }}%
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Medical Details & Vitals -->
+        {% if prediction %}
+        <div class="two-col">
+            <div class="section-card">
+                <h3>📋 Medical History</h3>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="dlabel">Age</div>
+                        <div class="dvalue">{{ prediction.age }} yrs</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Gender</div>
+                        <div class="dvalue">{{ prediction.gender }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Hypertension</div>
+                        <div class="dvalue"
+                            style="color:{% if prediction.hypertension %}#dc2626{% else %}#16a34a{% endif %}">
+                            {{ 'Yes' if prediction.hypertension else 'No' }}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Heart Disease</div>
+                        <div class="dvalue"
+                            style="color:{% if prediction.heart_disease %}#dc2626{% else %}#16a34a{% endif %}">
+                            {{ 'Yes' if prediction.heart_disease else 'No' }}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Family History</div>
+                        <div class="dvalue"
+                            style="color:{% if prediction.family_history %}#dc2626{% else %}#16a34a{% endif %}">
+                            {{ 'Yes' if prediction.family_history else 'No' }}
+                        </div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Smoking Status</div>
+                        <div class="dvalue">{{ prediction.smoking_status | replace('_', ' ') | capitalize }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Stress Level</div>
+                        <div class="dvalue">{{ prediction.stress_level }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Physical Activity</div>
+                        <div class="dvalue">{{ prediction.physical_activity }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="section-card">
+                <h3>🔬 Clinical Readings</h3>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <div class="dlabel">BMI</div>
+                        <div class="dvalue">{{ prediction.bmi }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Systolic BP</div>
+                        <div class="dvalue">{{ prediction.systolic_bp }} mmHg</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Diastolic BP</div>
+                        <div class="dvalue">{{ prediction.diastolic_bp }} mmHg</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Avg Glucose</div>
+                        <div class="dvalue">{{ prediction.avg_glucose_level }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Fasting Glucose</div>
+                        <div class="dvalue">{{ prediction.fasting_glucose }}</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">HbA1c</div>
+                        <div class="dvalue">{{ prediction.hba1c }}%</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">LDL</div>
+                        <div class="dvalue">{{ prediction.ldl }} mg/dL</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">HDL</div>
+                        <div class="dvalue">{{ prediction.hdl }} mg/dL</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Triglycerides</div>
+                        <div class="dvalue">{{ prediction.triglycerides }} mg/dL</div>
+                    </div>
+                    <div class="data-item">
+                        <div class="dlabel">Total Cholesterol</div>
+                        <div class="dvalue">{{ prediction.total_cholesterol }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Prediction History & Prescriptions -->
+        <div class="two-col">
+            <div class="section-card">
+                <h3>📊 Prediction History</h3>
+                {% if prediction_history %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Risk Level</th>
+                            <th>Probability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ph in prediction_history %}
+                        <tr>
+                            <td>{{ ph.date }}</td>
+                            <td>
+                                <span
+                                    class="badge {% if ph.risk_level == 'High Risk' %}badge-high{% else %}badge-low{% endif %}">
+                                    {{ ph.risk_level }}
+                                </span>
+                            </td>
+                            <td><strong>{{ ph.probability }}%</strong></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="empty-state">No prediction records yet.</div>
+                {% endif %}
+            </div>
+
+            <div class="section-card">
+                <h3>💊 Prescriptions & Notes</h3>
+                {% if prescriptions %}
+                <ul class="rx-list">
+                    {% for rx in prescriptions %}
+                    <li class="rx-item">
+                        <div class="rx-notes">{{ rx.notes }}</div>
+                        <div class="rx-date">{{ rx.created_at[:10] }}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="empty-state">No prescriptions added yet.</div>
+                {% endif %}
+
+                <div class="add-rx-form" style="margin-top:16px;">
+                    <form action="/add-prescription" method="POST">
+                        <input type="hidden" name="patient_id" value="{{ patient.id }}">
+                        <label>Add Prescription / Notes</label>
+                        <textarea name="notes" placeholder="Write prescription details or clinical notes..."
+                            required></textarea>
+                        <button type="submit" class="btn-save">💊 Save Note</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

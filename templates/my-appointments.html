@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments — Stroke Predict</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f0f4ff;
+            --sidebar: #1e1b4b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar .logo span {
+            color: #818cf8;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #a5b4fc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(99, 102, 241, 0.25);
+            color: white;
+        }
+
+        .sidebar .logout-link {
+            color: #fca5a5 !important;
+        }
+
+        .sidebar .logout-link:hover {
+            background: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+        }
+
+        .section-card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+        }
+
+        th {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            background: #f8fafc;
+        }
+
+        tr:hover td {
+            background: #fafbff;
+        }
+
+        .booking-ref {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-completed {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-cancel {
+            padding: 6px 16px;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+        }
+
+        .empty-state .icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        /* Summary strip at top */
+        .summary-strip {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .strip-card {
+            flex: 1;
+            min-width: 140px;
+            background: white;
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+            text-align: center;
+        }
+
+        .strip-card .num {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .strip-card .lbl {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .strip-card.upcoming .num {
+            color: var(--primary);
+        }
+
+        .strip-card.past .num {
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">❤️ Stroke<span>Predict</span></div>
+        <ul>
+            <li><a href="/patient-dashboard">🏠 Dashboard</a></li>
+            <li><a href="/predict-stroke">📋 Take Assessment</a></li>
+            <li><a href="/book-doctor">🩺 Book a Doctor</a></li>
+            <li><a href="/my-appointments" class="active">📅 My Appointments</a></li>
+            <li style="margin-top: 40px;"><a href="/patient-logout" class="logout-link">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📅 My Appointments</h1>
+            <p>Manage your upcoming and past medical appointments.</p>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary-strip">
+            <div class="strip-card upcoming">
+                <div class="num">{{ upcoming | length }}</div>
+                <div class="lbl">Upcoming</div>
+            </div>
+            <div class="strip-card past">
+                <div class="num">{{ past | length }}</div>
+                <div class="lbl">Past</div>
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="section-card">
+            <h2>⏰ Upcoming Appointments</h2>
+            {% if upcoming %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking Ref</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in upcoming %}
+                    <tr>
+                        <td class="booking-ref">#{{ a.booking_ref }}</td>
+                        <td style="font-weight:600;">Dr. {{ a.doctors.username }}</td>
+                        <td>{{ a.doctors.specialization | capitalize }}</td>
+                        <td>{{ a.appointment_date }}</td>
+                        <td>{{ a.time_fmt }}</td>
+                        <td><span class="status-badge status-confirmed">{{ a.status }}</span></td>
+                        <td>
+                            <form action="/cancel-appointment/{{ a.id }}" method="POST"
+                                onsubmit="return confirm('Cancel this appointment?')">
+                                <button type="submit" class="btn-cancel">Cancel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>No upcoming appointments.</p>
+                <a href="/book-doctor" style="color:var(--primary); font-weight:600;">Book a doctor →</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Past Appointments -->
+        <div class="section-card">
+            <h2>🕐 Past Appointments</h2>
+            {% if past %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Booking Ref</th>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in past %}
+                    <tr>
+                        <td class="booking-ref" style="color:#64748b;">#{{ a.booking_ref }}</td>
+                        <td>Dr. {{ a.doctors.username }}</td>
+                        <td>{{ a.doctors.specialization | capitalize }}</td>
+                        <td>{{ a.appointment_date }}</td>
+                        <td>{{ a.time_fmt }}</td>
+                        <td>
+                            {% if a.status == 'Completed' %}
+                            <span class="status-badge status-completed">Completed</span>
+                            {% elif a.status == 'Cancelled' %}
+                            <span class="status-badge status-cancelled">Cancelled</span>
+                            {% else %}
+                            <span class="status-badge status-confirmed">{{ a.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">📋</div>
+                <p>No past appointments yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Doctor — Stroke Predict</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --warning: #f59e0b;
+            --bg: #f0f4ff;
+            --sidebar: #1e1b4b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar .logo span {
+            color: #818cf8;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #a5b4fc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(99, 102, 241, 0.25);
+            color: white;
+        }
+
+        .sidebar .logout-link {
+            color: #fca5a5 !important;
+        }
+
+        .sidebar .logout-link:hover {
+            background: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Doctor Cards Grid */
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        .doctor-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .doctor-card.recommended {
+            border: 2px solid #fbbf24;
+        }
+
+        .recommended-badge {
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .doctor-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 4px;
+        }
+
+        .doctor-spec {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0284c7;
+            margin-bottom: 16px;
+        }
+
+        .doctor-spec.neurology {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .avail-section {
+            margin-bottom: 18px;
+        }
+
+        .avail-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .avail-days {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .day-chip {
+            padding: 4px 10px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .no-avail {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        /* Booking form inside card */
+        .booking-form {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 18px;
+        }
+
+        .booking-form label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .booking-form input[type="date"],
+        .booking-form select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 14px;
+            background: #f8fafc;
+            transition: border-color 0.2s;
+        }
+
+        .booking-form input:focus,
+        .booking-form select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+        }
+
+        .slot-info {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-bottom: 14px;
+            font-style: italic;
+        }
+
+        .btn-book {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-book:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-book:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .fully-booked {
+            display: block;
+            width: 100%;
+            padding: 11px;
+            background: #fee2e2;
+            color: #dc2626;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .loading-slots {
+            color: #64748b;
+            font-size: 0.85rem;
+            font-style: italic;
+        }
+
+        /* Tabs/Filter */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 1.5px solid #e2e8f0;
+            background: white;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #64748b;
+        }
+
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo">❤️ Stroke<span>Predict</span></div>
+        <ul>
+            <li><a href="/patient-dashboard">🏠 Dashboard</a></li>
+            <li><a href="/predict-stroke">📋 Take Assessment</a></li>
+            <li><a href="/book-doctor" class="active">🩺 Book a Doctor</a></li>
+            <li><a href="/my-appointments">📅 My Appointments</a></li>
+            <li style="margin-top: 40px;"><a href="/patient-logout" class="logout-link">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>🩺 Book a Doctor</h1>
+            <p>Browse available specialists and book your consultation slot.</p>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterDoctors('all', this)">All Doctors</button>
+            <button class="filter-btn" onclick="filterDoctors('cardiology', this)">❤️ Cardiology</button>
+            <button class="filter-btn" onclick="filterDoctors('neurology', this)">🧠 Neurology</button>
+        </div>
+
+        <div class="doctors-grid" id="doctorsGrid">
+            {% for doc in doctors %}
+            <div class="doctor-card {% if doc.is_recommended %}recommended{% endif %}"
+                data-spec="{{ doc.specialization }}">
+                {% if doc.is_recommended %}
+                <div class="recommended-badge">⭐ Admin Recommended</div>
+                {% endif %}
+
+                <div class="doctor-avatar">
+                    {% if doc.specialization == 'cardiology' %}❤️{% else %}🧠{% endif %}
+                </div>
+                <div class="doctor-name">Dr. {{ doc.username }}</div>
+                <div class="doctor-spec {% if doc.specialization == 'neurology' %}neurology{% endif %}">
+                    {{ doc.specialization | capitalize }}
+                </div>
+
+                {% if doc.available_days %}
+                <div class="avail-section">
+                    <div class="avail-label">Available Days</div>
+                    <div class="avail-days">
+                        {% for day in doc.available_days %}
+                        <span class="day-chip">{{ day[:3] }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="booking-form">
+                    {% if doc.available_days %}
+                    <form action="/book-appointment" method="POST" onsubmit="return validateBooking(this)">
+                        <input type="hidden" name="doctor_id" value="{{ doc.id }}">
+
+                        <label for="date_{{ doc.id }}">Select Date</label>
+                        <input type="date" id="date_{{ doc.id }}" name="date" min="{{ today_str if today_str else '' }}"
+                            onchange="loadSlots({{ doc.id }}, this.value)" required>
+
+                        <label for="slot_{{ doc.id }}">Select Time Slot</label>
+                        <select id="slot_{{ doc.id }}" name="time_slot" required>
+                            <option value="">— Choose a date first —</option>
+                        </select>
+
+                        <div id="slot_info_{{ doc.id }}" class="slot-info"></div>
+
+                        <button type="submit" class="btn-book" id="btn_{{ doc.id }}">Book Appointment</button>
+                    </form>
+                    {% else %}
+                    <div class="no-avail">⏳ No availability set yet. Check back later.</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column:1/-1; text-align:center; padding:60px; color:#94a3b8;">
+                No doctors available at the moment.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        // Set min date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.querySelectorAll('input[type="date"]').forEach(el => el.min = today);
+
+        function loadSlots(doctorId, dateStr) {
+            const slotSelect = document.getElementById(`slot_${doctorId}`);
+            const slotInfo = document.getElementById(`slot_info_${doctorId}`);
+            const bookBtn = document.getElementById(`btn_${doctorId}`);
+
+            slotSelect.innerHTML = '<option value="">Loading slots...</option>';
+            slotInfo.textContent = '';
+            bookBtn.disabled = true;
+
+            if (!dateStr) return;
+
+            fetch(`/get-slots?doctor_id=${doctorId}&date=${dateStr}`)
+                .then(r => r.json())
+                .then(data => {
+                    slotSelect.innerHTML = '';
+                    if (data.slots && data.slots.length > 0) {
+                        slotSelect.innerHTML = '<option value="">— Select a slot —</option>';
+                        data.slots.forEach(s => {
+                            // Format to 12h
+                            const [h, m] = s.split(':');
+                            const hr = parseInt(h);
+                            const suffix = hr >= 12 ? 'PM' : 'AM';
+                            const hr12 = hr % 12 || 12;
+                            const label = `${hr12}:${m} ${suffix}`;
+                            slotSelect.innerHTML += `<option value="${s}">${label}</option>`;
+                        });
+                        slotInfo.textContent = `${data.slots.length} slot(s) available on ${data.day}`;
+                        bookBtn.disabled = false;
+                    } else {
+                        slotSelect.innerHTML = '<option value="">Fully booked for this day</option>';
+                        slotInfo.textContent = 'No slots available. Please try a different date.';
+                        bookBtn.disabled = true;
+                    }
+                })
+                .catch(() => {
+                    slotSelect.innerHTML = '<option value="">Error loading slots</option>';
+                    bookBtn.disabled = true;
+                });
+        }
+
+        function validateBooking(form) {
+            const slot = form.querySelector('select[name="time_slot"]').value;
+            if (!slot) { alert('Please select a time slot.'); return false; }
+            return true;
+        }
+
+        function filterDoctors(spec, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.doctor-card').forEach(card => {
+                if (spec === 'all' || card.dataset.spec === spec) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

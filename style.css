@@ -4,16 +4,22 @@
 
 /* Use modern google font */
 :root {
-    --primary: #4361ee;
-    --primary-light: #4cc9f0;
+    --primary: #4cc9f0;
+    --primary-light: #72efdd;
     --primary-dark: #3a0ca3;
+
     --accent: #f72585;
-    --text-main: #2b2d42;
-    --text-muted: #8d99ae;
-    --bg-main: #f8f9fa;
-    --glass-bg: rgba(255, 255, 255, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.5);
-    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+
+    --text-main: #e6edf7;
+    --text-muted: #9aa4c3;
+
+    --bg-main: #0b132b;
+    /* dark background */
+
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.08);
+
+    --glass-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
 }
 
 * {
@@ -24,7 +30,7 @@
 }
 
 body {
-    background-color: var(--bg-main);
+    background: radial-gradient(circle at top, #111c44, #050a1f);
     color: var(--text-main);
     overflow-x: hidden;
     line-height: 1.6;
@@ -327,14 +333,18 @@ body {
 .hero-image {
     flex: 1;
     display: flex;
+    align-items: center;
     justify-content: center;
     position: relative;
+    min-height: 420px;
 }
 
 .hero-image img {
-    max-width: 100%;
-    width: 450px;
-    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.15));
+    width: 100%;
+    max-width: 550px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 20px 50px rgba(67, 97, 238, 0.25));
     animation: bounce 6s ease-in-out infinite;
 }
 

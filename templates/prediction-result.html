@@ -491,8 +491,8 @@
             </p>
         </div>
 
-        <!-- 4. Top Risk Factors -->
-        {% if risk_factors %}
+        <!-- 4. Top Risk Factors (only for High Risk) -->
+        {% if prediction == 1 and risk_factors %}
         <div class="section">
             <h2><span class="icon">⚡</span> Top Risk Factors</h2>
             <ul class="factor-list">
@@ -611,11 +611,11 @@
             medical advice, diagnosis, or treatment. Do not disregard professional medical advice based on this report.
         </div>
 
-        <!-- 8. Download & 9. Navigation Buttons -->
+        <!-- 8. Download & Navigation Buttons -->
         <div class="button-group no-print">
+            <a href="/patient-dashboard" class="btn btn-primary">🏠 Go to My Dashboard</a>
             <button onclick="window.print()" class="btn btn-success">📄 Download / Print Report</button>
-            <a href="/predict-stroke" class="btn btn-primary">🔄 New Prediction</a>
-            <a href="/" class="btn btn-outline">🏠 Home</a>
+            <a href="/predict-stroke" class="btn btn-outline">🔄 New Prediction</a>
             <a href="/patient-logout" class="btn btn-danger">🚪 Logout</a>
         </div>
 

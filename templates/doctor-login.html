@@ -1,38 +1,46 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Doctor Login</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='doctor-login.css') }}">
 </head>
+
 <body>
 
-<div class="login-container">
+    <div class="login-container">
 
-    <div class="login-box">
-        <h2>Doctor Login</h2>
+        <div class="login-box">
+            <h2>Doctor Login</h2>
 
-        {% if message %}
+            {% if message %}
             <p class="error">{{ message }}</p>
-        {% endif %}
+            {% endif %}
 
-        <form method="POST" action="/doctor-login">
+            <form method="POST" action="/doctor-login">
 
-            <input type="email" name="email" placeholder="Email" required>
+                <input type="email" name="email" placeholder="Email" required>
 
-            <input type="password" name="password" placeholder="Password" required>
+                <input type="password" name="password" placeholder="Password" required>
 
-            <select name="specialization" required>
-                <option value="">Select Specialization</option>
-                <option value="Cardiology">Cardiology</option>
-                <option value="Neurology">Neurology</option>
-            </select>
+                <select name="specialization" required>
+                    <option value="">Select Specialization</option>
+                    <option value="Cardiology">Cardiology</option>
+                    <option value="Neurology">Neurology</option>
+                </select>
 
-            <button type="submit">Login</button>
+                <button type="submit">Login</button>
 
-        </form>
+                <div class="back-link">
+                    <p></p>
+                    Not a doctor?
+                    <a href="http://127.0.0.1:5000/">Return to Home</a>
+                </div>
+            </form>
+        </div>
+
     </div>
 
-</div>
-
 </body>
+
 </html>

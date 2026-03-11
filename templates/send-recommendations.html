@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Recommendations — Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --bg: #f8f9fa;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            display: block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .alert-msg {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+            border: 1px solid #bbf7d0;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-card h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Patient select table */
+        .patient-search-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .patient-search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .patient-list {
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .patient-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #f8fafc;
+        }
+
+        .patient-row:hover {
+            background: #f0f4ff;
+        }
+
+        .patient-row.selected {
+            background: #e0e7ff;
+            border-left: 3px solid var(--primary);
+        }
+
+        .patient-row .pname {
+            font-weight: 600;
+            color: #1e1b4b;
+            font-size: 0.92rem;
+        }
+
+        .patient-row .pemail {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .risk-tiny {
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .risk-high-tiny {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .risk-low-tiny {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        /* Recommendation form */
+        .rec-form label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .rec-form select,
+        .rec-form textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .rec-form select:focus,
+        .rec-form textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .rec-form textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .selected-patient-display {
+            padding: 12px 14px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 0.88rem;
+            color: #374151;
+            border: 1.5px solid #c7d2fe;
+        }
+
+        .selected-patient-display strong {
+            font-weight: 700;
+            color: #1e1b4b;
+        }
+
+        .btn-send {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-send:hover {
+            opacity: 0.9;
+        }
+
+        /* Past recommendations */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+        }
+
+        th {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2 class="logo">🩺 Stroke System</h2>
+        <ul>
+            <li><a href="#" onclick="history.back(); return false;" style="font-weight:600;">← Back</a></li>
+            <li><a href="/admin-dashboard">🏠 Dashboard</a></li>
+            <li style="margin-top:30px;"><a href="/logout" style="color:#e74c3c;">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>⭐ Send Doctor Recommendations</h1>
+            <p>Recommend specific doctors to patients based on their health assessment.</p>
+        </div>
+
+        {% if message %}
+        <div class="alert-msg">✅ {{ message }}</div>
+        {% endif %}
+
+        <div class="layout">
+            <!-- Patient List -->
+            <div class="section-card">
+                <h2>👥 Select a Patient</h2>
+                <input type="text" class="patient-search-input" id="patientSearch" placeholder="Search patient..."
+                    oninput="filterPatients()">
+                <div class="patient-list" id="patientList">
+                    {% for p in patients %}
+                    <div class="patient-row" id="prow_{{ p.id }}"
+                        onclick="selectPatient({{ p.id }}, '{{ p.name }}', '{{ p.email }}')"
+                        data-name="{{ p.name | lower }}" data-email="{{ p.email | lower }}">
+                        <div>
+                            <div class="pname">{{ p.name }}</div>
+                            <div class="pemail">{{ p.email }}</div>
+                        </div>
+                        {% if p.risk_level %}
+                        <span
+                            class="risk-tiny {% if p.risk_level == 'High Risk' %}risk-high-tiny{% else %}risk-low-tiny{% endif %}">
+                            {{ p.risk_level }}
+                        </span>
+                        {% else %}
+                        <span class="risk-tiny" style="background:#f1f5f9; color:#94a3b8;">No data</span>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recommendation Form -->
+            <div class="section-card">
+                <h2>💌 Write Recommendation</h2>
+                <form action="/send-recommendations" method="POST" class="rec-form" onsubmit="return validateRec()">
+                    <div class="selected-patient-display" id="selectedDisplay">
+                        No patient selected — click one from the list.
+                    </div>
+                    <input type="hidden" name="patient_id" id="selectedPatientId">
+
+                    <label>Select Doctor to Recommend</label>
+                    <select name="doctor_id" required>
+                        <option value="">— Choose a Doctor —</option>
+                        {% for doc in doctors %}
+                        <option value="{{ doc.id }}">Dr. {{ doc.username }} ({{ doc.specialization | capitalize }})
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Recommendation Message (optional)</label>
+                    <textarea name="message"
+                        placeholder="e.g. The patient has high cholesterol. Please review their lipid profile and prescribe medication."></textarea>
+
+                    <button type="submit" class="btn-send">⭐ Send Recommendation</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Past Recommendations -->
+        <div class="section-card">
+            <h2>📋 Past Recommendations</h2>
+            {% if recommendations %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Recommended Doctor</th>
+                        <th>Message</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recommendations %}
+                    <tr>
+                        <td style="font-weight:600;">{{ r.patients.name }}</td>
+                        <td>Dr. {{ r.doctors.username }}</td>
+                        <td style="color:#64748b; max-width:280px;">{{ r.message or '—' }}</td>
+                        <td style="color:#94a3b8;">{{ r.created_at[:10] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align:center; padding:30px; color:#94a3b8;">No recommendations sent yet.</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function selectPatient(id, name, email) {
+            document.querySelectorAll('.patient-row').forEach(r => r.classList.remove('selected'));
+            document.getElementById('prow_' + id).classList.add('selected');
+            document.getElementById('selectedPatientId').value = id;
+            document.getElementById('selectedDisplay').innerHTML =
+                `Selected: <strong>${name}</strong> (${email})`;
+        }
+
+        function validateRec() {
+            if (!document.getElementById('selectedPatientId').value) {
+                alert('Please select a patient first.');
+                return false;
+            }
+            return true;
+        }
+
+        function filterPatients() {
+            const q = document.getElementById('patientSearch').value.toLowerCase();
+            document.querySelectorAll('.patient-row').forEach(row => {
+                const match = row.dataset.name.includes(q) || row.dataset.email.includes(q);
+                row.style.display = match ? '' : 'none';
+            });
+        }
+    </script>
+</body>
+
+</html>

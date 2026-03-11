@@ -4,23 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Patients - Admin Dashboard</title>
+    <title>View Patients — Admin Dashboard</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #4361ee;
             --primary-dark: #3a0ca3;
-            --bg-main: #f8f9fa;
+            --bg: #f8f9fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
         body {
             font-family: 'Outfit', sans-serif;
-            margin: 0;
-            background: var(--bg-main);
+            background: var(--bg);
             display: flex;
         }
 
-        /* Sidebar Styles (matching dashboard) */
         .sidebar {
             width: 250px;
             background: white;
@@ -31,8 +35,8 @@
         }
 
         .sidebar .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
+            font-size: 1.3rem;
+            font-weight: 800;
             color: var(--primary-dark);
             margin-bottom: 40px;
             text-align: center;
@@ -44,7 +48,7 @@
         }
 
         .sidebar li {
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .sidebar a {
@@ -63,125 +67,167 @@
             color: var(--primary);
         }
 
-        /* Main Content */
         .main-content {
             margin-left: 250px;
             padding: 40px;
             width: calc(100% - 250px);
         }
 
-        .header {
-            margin-bottom: 30px;
+        .page-header {
+            margin-bottom: 26px;
         }
 
-        .header h1 {
-            margin: 0;
-            color: #333;
+        .page-header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e1b4b;
         }
 
-        /* Table Styles */
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
         .table-container {
             background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .table-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .table-top h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+        }
+
+        .search-box {
+            padding: 9px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88rem;
+            width: 220px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 15px;
         }
 
         th,
         td {
-            padding: 15px;
+            padding: 13px 14px;
             text-align: left;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
         }
 
         th {
-            background: #f8f9fa;
-            color: #666;
+            font-size: 0.75rem;
             font-weight: 600;
             text-transform: uppercase;
-            font-size: 0.85rem;
             letter-spacing: 0.5px;
+            color: #64748b;
+            background: #f8fafc;
         }
 
-        tr:hover {
-            background: #fdfdfd;
+        tr:hover td {
+            background: #fafbff;
         }
 
-        .doctor-badge {
-            background: #e0f2fe;
-            color: #0284c7;
-            padding: 5px 10px;
+        .risk-badge {
+            padding: 4px 12px;
             border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
-        .no-doctor {
-            color: #999;
-            font-style: italic;
+        .risk-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .risk-none {
+            background: #f1f5f9;
+            color: #64748b;
         }
     </style>
 </head>
 
 <body>
-
-    <!-- Sidebar -->
     <div class="sidebar">
         <h2 class="logo">🩺 Stroke System</h2>
         <ul>
-            <li><a href="/admin-dashboard">Dashboard</a></li>
-            <li><a href="/admin-patients" class="active">View Patients</a></li>
-            <li><a href="/doctors">Manage Doctors</a></li>
-            <li><a href="/assign-patients">Assign Patients</a></li>
-            <li><a href="/manage-admins">Manage Admins</a></li>
-            <li style="margin-top: 50px;"><a href="/logout" style="color: #e74c3c;">Logout</a></li>
+            <li><a href="#" onclick="history.back(); return false;" style="font-weight:600;">← Back</a></li>
+            <li><a href="/admin-dashboard">🏠 Dashboard</a></li>
+            <li style="margin-top:50px;"><a href="/logout" style="color:#e74c3c;">🚪 Logout</a></li>
         </ul>
     </div>
 
-    <!-- Main Content -->
     <div class="main-content">
-        <div class="header">
+        <div class="page-header">
             <h1>Registered Patients</h1>
-            <p style="color: #666;">View all users who have used the system</p>
+            <p>Read-only overview of all registered patients and their risk assessments.</p>
         </div>
 
         <div class="table-container">
-            <table>
+            <div class="table-top">
+                <h2>All Patients ({{ patients | length }})</h2>
+                <input type="text" class="search-box" placeholder="Search by name or email..."
+                    oninput="searchTable(this.value)">
+            </div>
+            <table id="patientsTable">
                 <thead>
                     <tr>
-                        <th>Patient ID</th>
+                        <th>ID</th>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Phone</th>
-                        <th>Assigned Doctor</th>
-                        <th>Registration Date</th>
+                        <th>Last Risk Level</th>
+                        <th>Last Assessment</th>
+                        <th>Registered</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for p in patients %}
                     <tr>
-                        <td>#{{ p.id }}</td>
-                        <td style="font-weight: 500;">{{ p.name }}</td>
-                        <td>{{ p.email }}</td>
-                        <td>{{ p.phone or '-' }}</td>
+                        <td style="color:#94a3b8;">#{{ p.id }}</td>
+                        <td style="font-weight:600; color:#1e1b4b;">{{ p.name }}</td>
+                        <td style="color:#64748b;">{{ p.email }}</td>
+                        <td style="color:#64748b;">{{ p.phone or '—' }}</td>
                         <td>
-                            {% if p.doctors %}
-                            <span class="doctor-badge">Dr. {{ p.doctors.username }}</span>
+                            {% if p.last_risk_level == 'High Risk' %}
+                            <span class="risk-badge risk-high">⚠️ High Risk</span>
+                            {% elif p.last_risk_level == 'Low Risk' %}
+                            <span class="risk-badge risk-low">✅ Low Risk</span>
                             {% else %}
-                            <span class="no-doctor">Unassigned</span>
+                            <span class="risk-badge risk-none">No Assessment</span>
                             {% endif %}
                         </td>
-                        <td style="color: #777; font-size: 0.9rem;">{{ p.created_at[:10] }}</td>
+                        <td style="color:#64748b;">{{ p.last_prediction_date or '—' }}</td>
+                        <td style="color:#94a3b8;">{{ p.created_at[:10] }}</td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6" style="text-align: center; padding: 40px; color: #888;">
+                        <td colspan="7" style="text-align:center; padding:40px; color:#94a3b8;">
                             No patients registered yet.
                         </td>
                     </tr>
@@ -191,6 +237,15 @@
         </div>
     </div>
 
+    <script>
+        function searchTable(q) {
+            q = q.toLowerCase();
+            document.querySelectorAll('#patientsTable tbody tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        }
+    </script>
 </body>
 
 </html>

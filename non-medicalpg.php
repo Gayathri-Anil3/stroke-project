@@ -15,7 +15,7 @@ button:hover { background:#0056b3; }
 <div class="container">
 <h2>Step 2: Lifestyle & Health Details</h2>
 <form method="post" action="medical.php">
-
+vhghghgfhffffjfhfh
 <style>
 .form-grid-2 {
     display: grid;

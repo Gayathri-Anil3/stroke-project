@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Confirmed — Stroke Predict</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --success: #10b981;
+            --bg: #f0f4ff;
+            --sidebar: #1e1b4b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar .logo span {
+            color: #818cf8;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #a5b4fc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover {
+            background: rgba(99, 102, 241, 0.25);
+            color: white;
+        }
+
+        .sidebar .logout-link {
+            color: #fca5a5 !important;
+        }
+
+        .sidebar .logout-link:hover {
+            background: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Confetti animation */
+        @keyframes fadeDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confirm-wrapper {
+            width: 100%;
+            max-width: 620px;
+        }
+
+        .success-header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeDown 0.6s ease;
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981, #059669);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            margin: 0 auto 18px;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .success-header h1 {
+            font-size: 1.8rem;
+            color: #1e1b4b;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .success-header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        /* Ticket card */
+        .ticket {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 40px rgba(67, 97, 238, 0.15);
+            overflow: hidden;
+            animation: fadeDown 0.7s ease 0.1s backwards;
+        }
+
+        .ticket-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 28px 32px;
+            color: white;
+        }
+
+        .ticket-header .ref {
+            font-size: 0.82rem;
+            opacity: 0.8;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .ticket-header .ref-code {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+        }
+
+        .ticket-header .ref-label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .ticket-body {
+            padding: 32px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .detail-label {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-top: 2px;
+        }
+
+        /* Zig-zag divider */
+        .ticket-divider {
+            position: relative;
+            height: 26px;
+            background: white;
+        }
+
+        .ticket-divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 26px;
+            background: radial-gradient(circle at 0 100%, transparent 20px, #f0f4ff 21px) 0 0 / 26px 26px repeat-x,
+                radial-gradient(circle at 100% 0, transparent 20px, #f0f4ff 21px) -13px 0 / 26px 26px repeat-x;
+        }
+
+        .ticket-footer {
+            padding: 24px 32px 28px;
+            background: #f8fafc;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-print {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-print:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-dashboard {
+            flex: 1;
+            padding: 13px;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            background: white;
+            color: var(--primary);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-dashboard:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Print styles */
+        @media print {
+
+            .sidebar,
+            .action-buttons,
+            .success-header {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .ticket {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="logo">❤️ Stroke<span>Predict</span></div>
+        <ul>
+            <li><a href="/patient-dashboard">🏠 Dashboard</a></li>
+            <li><a href="/predict-stroke">📋 Take Assessment</a></li>
+            <li><a href="/book-doctor">🩺 Book a Doctor</a></li>
+            <li><a href="/my-appointments">📅 My Appointments</a></li>
+            <li style="margin-top: 40px;"><a href="/patient-logout" class="logout-link">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="confirm-wrapper">
+            <div class="success-header">
+                <div class="success-icon">✓</div>
+                <h1>Appointment Confirmed!</h1>
+                <p>Your appointment has been successfully booked. See details below.</p>
+            </div>
+
+            <div class="ticket">
+                <div class="ticket-header">
+                    <div class="ref">BOOKING REFERENCE</div>
+                    <div class="ref-code">#{{ appointment.booking_ref }}</div>
+                    <div class="ref-label">Please show this code at the clinic</div>
+                </div>
+
+                <div class="ticket-body">
+                    <div class="detail-row">
+                        <div class="detail-icon">👤</div>
+                        <div>
+                            <div class="detail-label">Patient</div>
+                            <div class="detail-value">{{ patient_name }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon">🩺</div>
+                        <div>
+                            <div class="detail-label">Doctor</div>
+                            <div class="detail-value">Dr. {{ appointment.doctors.username }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon">💼</div>
+                        <div>
+                            <div class="detail-label">Specialization</div>
+                            <div class="detail-value">{{ appointment.doctors.specialization | capitalize }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon">📅</div>
+                        <div>
+                            <div class="detail-label">Date</div>
+                            <div class="detail-value">{{ appointment.appointment_date }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon">⏰</div>
+                        <div>
+                            <div class="detail-label">Time</div>
+                            <div class="detail-value">{{ time_fmt }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-icon">✅</div>
+                        <div>
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value" style="color: #10b981;">{{ appointment.status }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="ticket-footer">
+                    <div class="action-buttons">
+                        <button class="btn-print" onclick="window.print()">🖨️ Print / Save PDF</button>
+                        <a href="/patient-dashboard" class="btn-dashboard">🏠 Go to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

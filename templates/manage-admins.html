@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Admins — Stroke System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --bg: #f8f9fa;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 12px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #555;
+            font-weight: 500;
+            display: block;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 40px;
+            width: calc(100% - 250px);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .alert-msg {
+            padding: 14px 18px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            background: #fee2e2;
+            color: #7f1d1d;
+            font-weight: 600;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert-msg.success {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 24px;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-card h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Add Admin form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .warning-box {
+            padding: 12px 16px;
+            background: #fef9c3;
+            border: 1px solid #fde047;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            color: #713f12;
+            margin-bottom: 16px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        /* Admins table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+        }
+
+        th {
+            font-size: 0.78rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: #f8fafc;
+        }
+
+        tr:hover td {
+            background: #fafbff;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .you-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .btn-toggle {
+            padding: 5px 14px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-activate {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .btn-activate:hover {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-deactivate {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .btn-deactivate:hover {
+            background: #ef4444;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2 class="logo">🩺 Stroke System</h2>
+        <ul>
+            <li><a href="#" onclick="history.back(); return false;" style="font-weight:600;">← Back</a></li>
+            <li><a href="/admin-dashboard">🏠 Dashboard</a></li>
+            <li style="margin-top:30px;"><a href="/logout" style="color:#e74c3c;">🚪 Logout</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>👑 Manage Admins</h1>
+            <p>Control admin accounts and access.</p>
+        </div>
+
+        {% if message %}
+        <div class="alert-msg {{ 'success' if 'success' in message.lower() else '' }}">{{ message }}</div>
+        {% endif %}
+
+        <div class="layout">
+            <!-- Add Admin form -->
+            <div class="section-card">
+                <h2>➕ Add New Admin</h2>
+                <div class="warning-box">
+                    ⚠️ Adding a new admin will <strong>deactivate your current account</strong> and log you out. The new
+                    admin will become the active administrator.
+                </div>
+                <form action="/manage-admins" method="POST"
+                    onsubmit="return confirm('This will deactivate your account. Are you sure?')">
+                    <input type="hidden" name="action" value="add">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="username" placeholder="Admin Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="admin@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Set a strong password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Create Admin & Hand Over</button>
+                </form>
+            </div>
+
+            <!-- Admin list -->
+            <div class="section-card">
+                <h2>👥 All Admin Accounts</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for admin in admins %}
+                        <tr>
+                            <td style="font-weight:600;">
+                                {{ admin.username }}
+                                {% if admin.id == current_admin_id %}
+                                <span class="you-badge">You</span>
+                                {% endif %}
+                            </td>
+                            <td style="color:#64748b;">{{ admin.email }}</td>
+                            <td>
+                                <span
+                                    class="status-badge {% if admin.status == 'active' %}status-active{% else %}status-inactive{% endif %}">
+                                    {{ admin.status | capitalize }}
+                                </span>
+                            </td>
+                            <td style="color:#94a3b8;">{{ admin.created_at[:10] }}</td>
+                            <td>
+                                {% if admin.id != current_admin_id %}
+                                <form action="/manage-admins" method="POST" style="display:inline;">
+                                    <input type="hidden" name="action" value="toggle">
+                                    <input type="hidden" name="admin_id" value="{{ admin.id }}">
+                                    <button type="submit"
+                                        class="btn-toggle {% if admin.status == 'active' %}btn-deactivate{% else %}btn-activate{% endif %}">
+                                        {{ 'Deactivate' if admin.status == 'active' else 'Activate' }}
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span style="color:#94a3b8; font-size:0.78rem;">Current</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

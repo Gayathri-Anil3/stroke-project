@@ -1,63 +1,180 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Stroke Risk Prediction</title>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroke Risk Assessment — StrokePredict</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <style>
-        body {
-            font-family: Arial;
-            background-color: #f4f6f9;
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --bg: #f0f4ff;
+            --sidebar: #1e1b4b;
         }
 
-        .container {
-            width: 650px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            margin-top: 40px;
-            border-radius: 10px;
-            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .header-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
-
-        h2 {
-            color: #2c3e50;
+        * {
             margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        h3 {
-            margin-top: 20px;
-            color: #34495e;
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            display: flex;
+            min-height: 100vh;
         }
 
-        input,
-        select {
-            width: 100%;
-            padding: 8px;
-            margin: 5px 0 15px 0;
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            height: 100vh;
+            padding: 30px 20px;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
         }
 
-        button {
-            padding: 10px;
-            width: 100%;
-            background-color: #3498db;
+        .sidebar .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
             color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
+            margin-bottom: 40px;
+            text-align: center;
         }
 
-        button:hover {
-            background-color: #2980b9;
+        .sidebar .logo span {
+            color: #818cf8;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            margin-bottom: 6px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #a5b4fc;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 15px;
+            border-radius: 10px;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(99, 102, 241, 0.25);
+            color: white;
+        }
+
+        .sidebar .logout-link {
+            color: #fca5a5 !important;
+        }
+
+        .sidebar .logout-link:hover {
+            background: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .patient-info {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .patient-info .label {
+            font-size: 0.75rem;
+            color: #a5b4fc;
+            margin-bottom: 4px;
+        }
+
+        .patient-info .name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        /* Main */
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e1b4b;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Error */
+        .error-msg {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 14px 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Progress bar */
+        .progress-strip {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .progress-dot {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e2e8f0;
+            transition: background 0.4s;
+        }
+
+        .progress-dot.active {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+        }
+
+        .step-indicator {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .step-indicator strong {
+            color: var(--primary);
+        }
+
+        /* Form card */
+        .form-card {
+            background: white;
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
         }
 
         .step {
@@ -68,217 +185,436 @@
             display: block;
         }
 
-        .progress {
-            text-align: center;
-            margin-bottom: 10px;
-            font-weight: bold;
+        /* Section headings */
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #1e1b4b;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Form grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px 24px;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px 14px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            color: #1e1b4b;
+            background: #f8fafc;
+            transition: all 0.2s;
+            appearance: auto;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 30px;
+        }
+
+        .btn-next {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.35);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.45);
+        }
+
+        .btn-back {
+            padding: 14px 28px;
+            background: #f1f5f9;
+            color: #374151;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-submit {
+            flex: 1;
+            padding: 15px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
+        }
+
+        @media (max-width: 800px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 
 <body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">❤️ Stroke<span>Predict</span></div>
+        <div class="patient-info">
+            <div class="label">Patient</div>
+            <div class="name">{{ patient_name }}</div>
+        </div>
+        <ul>
+            <li><a href="/patient-dashboard">🏠 Dashboard</a></li>
+            <li><a href="/predict-stroke" class="active">📋 Assessment</a></li>
+            <li><a href="/book-doctor">🩺 Book a Doctor</a></li>
+            <li><a href="/my-appointments">📅 Appointments</a></li>
+            <li style="margin-top: 40px;"><a href="/patient-logout" class="logout-link">🚪 Logout</a></li>
+        </ul>
+    </div>
 
-    <div class="container">
-
-        <div class="header-bar">
-            <h2>Stroke Risk Prediction</h2>
-            <div style="font-size: 0.9rem; color: #555;">
-                Welcome, <strong>{{ patient_name }}</strong>! | <a href="/patient-logout"
-                    style="color: #e74c3c;">Logout</a>
-            </div>
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <h1>🔬 Stroke Risk Assessment</h1>
+            <p>Complete the 2-step health form to get your AI-powered risk prediction.</p>
         </div>
 
         {% if error_message %}
-        <div
-            style="background: #fee2e2; color: #dc2626; padding: 12px 16px; border-radius: 8px; margin-bottom: 15px; font-weight: 500;">
-            ⚠️ {{ error_message }}
-        </div>
+        <div class="error-msg">⚠️ {{ error_message }}</div>
         {% endif %}
 
-        <div style="margin-bottom: 15px;">
-            <a href="/" style="color: #3498db; text-decoration: none; font-size: 0.9rem;">← Back to Home</a>
+        <!-- Progress -->
+        <div class="progress-strip">
+            <div class="progress-dot active" id="prog1"></div>
+            <div class="progress-dot" id="prog2"></div>
         </div>
+        <div class="step-indicator" id="stepLabel"><strong>Step 1</strong> of 2 — Personal & Lifestyle</div>
 
-        <form method="POST" action="/predict-stroke">
+        <!-- Form Card -->
+        <div class="form-card">
+            <form method="POST" action="/predict-stroke">
 
-            <!-- ================= STEP 1 ================= -->
-            <div id="step1" class="step active">
+                <!-- ═══════════ STEP 1 ═══════════ -->
+                <div id="step1" class="step active">
 
-                <div class="progress">Step 1 of 2 – Personal & Lifestyle</div>
+                    <div class="section-title">👤 Basic Information</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" required placeholder="e.g. 45">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender" required>
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Ever Married</label>
+                            <select name="ever_married" required>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Residence Type</label>
+                            <select name="Residence_type" required>
+                                <option value="Urban">Urban</option>
+                                <option value="Rural">Rural</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Work Type</label>
+                            <select name="work_type" required>
+                                <option value="Private">Private</option>
+                                <option value="Self-employed">Self-employed</option>
+                                <option value="Govt_job">Government Job</option>
+                                <option value="children">Children</option>
+                                <option value="Never_worked">Never Worked</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Smoking Status</label>
+                            <select name="smoking_status" required>
+                                <option value="never">Never</option>
+                                <option value="former">Former</option>
+                                <option value="smokes">Smokes</option>
+                            </select>
+                        </div>
+                    </div>
 
-                <h3>Basic Information</h3>
+                    <div class="section-title">😰 Stress Assessment</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Feel anxious or restless?</label>
+                            <select name="stress_q1">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Trouble sleeping?</label>
+                            <select name="stress_q2">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pressure at work/home?</label>
+                            <select name="stress_q3">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
 
-                Age:
-                <input type="number" name="age" required>
+                    <div class="section-title">🏃 Physical Activity</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Exercise 30+ min/day?</label>
+                            <select name="pa_q1">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Walk/cycle for transport?</label>
+                            <select name="pa_q2">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Sit more than 8 hours/day?</label>
+                            <select name="pa_q3">
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Meditate regularly?</label>
+                            <select name="pa_q4">
+                                <option value="no">No</option>
+                                <option value="yes">Yes</option>
+                            </select>
+                        </div>
+                    </div>
 
-                Gender:
-                <select name="gender" required>
-                    <option value="">Select</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
+                    <div class="btn-row">
+                        <button type="button" class="btn-next" onclick="goToStep2()">Continue to Step 2 →</button>
+                    </div>
+                </div>
 
-                Ever Married:
-                <select name="ever_married" required>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                </select>
+                <!-- ═══════════ STEP 2 ═══════════ -->
+                <div id="step2" class="step">
 
-                Residence Type:
-                <select name="Residence_type" required>
-                    <option value="Urban">Urban</option>
-                    <option value="Rural">Rural</option>
-                </select>
+                    <div class="section-title">🏥 Medical History</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Hypertension</label>
+                            <select name="hypertension">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Heart Disease</label>
+                            <select name="heart_disease">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Family History of Stroke</label>
+                            <select name="family_history">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                    </div>
 
-                Work Type:
-                <select name="work_type" required>
-                    <option value="Private">Private</option>
-                    <option value="Self-employed">Self-employed</option>
-                    <option value="Govt_job">Govt_job</option>
-                    <option value="children">children</option>
-                    <option value="Never_worked">Never_worked</option>
-                </select>
+                    <div class="section-title">📏 Body Measurements</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Height (cm)</label>
+                            <input type="number" name="height" required placeholder="e.g. 170">
+                        </div>
+                        <div class="form-group">
+                            <label>Weight (kg)</label>
+                            <input type="number" name="weight" required placeholder="e.g. 72">
+                        </div>
+                    </div>
 
-                Smoking Status:
-                <select name="smoking_status" required>
-                    <option value="never">Never</option>
-                    <option value="former">Former</option>
-                    <option value="smokes">Smokes</option>
-                </select>
+                    <div class="section-title">💉 Blood Pressure</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Systolic BP (mmHg)</label>
+                            <input type="number" name="Systolic_BP" required placeholder="e.g. 120">
+                        </div>
+                        <div class="form-group">
+                            <label>Diastolic BP (mmHg)</label>
+                            <input type="number" name="Diastolic_BP" required placeholder="e.g. 80">
+                        </div>
+                    </div>
 
-                <h3>Stress Assessment</h3>
+                    <div class="section-title">🩸 Blood Sugar</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Avg Glucose Level</label>
+                            <input type="number" name="avg_glucose_level" required placeholder="e.g. 105">
+                        </div>
+                        <div class="form-group">
+                            <label>Fasting Blood Glucose</label>
+                            <input type="number" name="Fasting_Blood_Glucose" required placeholder="e.g. 95">
+                        </div>
+                        <div class="form-group">
+                            <label>HbA1c (%)</label>
+                            <input type="number" step="0.1" name="HbA1c" required placeholder="e.g. 5.4">
+                        </div>
+                    </div>
 
-                Feel anxious/restless?
-                <select name="stress_q1">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
+                    <div class="section-title">🧪 Lipid Profile</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>LDL (mg/dL)</label>
+                            <input type="number" name="LDL" required placeholder="e.g. 110">
+                        </div>
+                        <div class="form-group">
+                            <label>HDL (mg/dL)</label>
+                            <input type="number" name="HDL" required placeholder="e.g. 50">
+                        </div>
+                        <div class="form-group">
+                            <label>Triglycerides (mg/dL)</label>
+                            <input type="number" name="Triglycerides" required placeholder="e.g. 140">
+                        </div>
+                    </div>
 
-                Trouble sleeping?
-                <select name="stress_q2">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
+                    <div class="btn-row">
+                        <button type="button" class="btn-back" onclick="goToStep1()">← Back</button>
+                        <button type="submit" class="btn-submit">🔬 Predict Stroke Risk</button>
+                    </div>
+                </div>
 
-                Pressure at work/home?
-                <select name="stress_q3">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
-
-                <h3>Physical Activity</h3>
-
-                Exercise 30 min/day?
-                <select name="pa_q1">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
-
-                Walk/cycle for transport?
-                <select name="pa_q2">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
-
-                Sit more than 8 hours/day?
-                <select name="pa_q3">
-                    <option value="yes">Yes</option>
-                    <option value="no">No</option>
-                </select>
-
-                Meditate?
-                <select name="pa_q4">
-                    <option value="no">No</option>
-                    <option value="yes">Yes</option>
-                </select>
-
-                <button type="button" onclick="nextStep()">Next</button>
-
-            </div>
-
-            <!-- ================= STEP 2 ================= -->
-            <div id="step2" class="step">
-
-                <div class="progress">Step 2 of 2 – Medical Details</div>
-
-                <h3>Medical History</h3>
-
-                Hypertension:
-                <select name="hypertension">
-                    <option value="0">No</option>
-                    <option value="1">Yes</option>
-                </select>
-
-                Heart Disease:
-                <select name="heart_disease">
-                    <option value="0">No</option>
-                    <option value="1">Yes</option>
-                </select>
-
-                Family History of Stroke:
-                <select name="family_history">
-                    <option value="0">No</option>
-                    <option value="1">Yes</option>
-                </select>
-
-                <h3>Body Measurements</h3>
-
-                Height (cm):
-                <input type="number" name="height" required>
-
-                Weight (kg):
-                <input type="number" name="weight" required>
-
-                <h3>Blood Pressure</h3>
-
-                Systolic BP:
-                <input type="number" name="Systolic_BP" required>
-
-                Diastolic BP:
-                <input type="number" name="Diastolic_BP" required>
-
-                <h3>Blood Sugar</h3>
-
-                Average Glucose Level:
-                <input type="number" name="avg_glucose_level" required>
-
-                Fasting Blood Glucose:
-                <input type="number" name="Fasting_Blood_Glucose" required>
-
-                HbA1c:
-                <input type="number" step="0.1" name="HbA1c" required>
-
-                <h3>Lipid Profile</h3>
-
-                LDL:
-                <input type="number" name="LDL" required>
-
-                HDL:
-                <input type="number" name="HDL" required>
-
-                Triglycerides:
-                <input type="number" name="Triglycerides" required>
-
-                <button type="button" onclick="prevStep()">Back</button>
-                <button type="submit">Predict Stroke Risk</button>
-
-            </div>
-
-        </form>
+            </form>
+        </div>
     </div>
 
     <script>
-        function nextStep() {
-            document.getElementById("step1").classList.remove("active");
-            document.getElementById("step2").classList.add("active");
+        function goToStep2() {
+            // Validate all required fields in Step 1 before proceeding
+            const step1 = document.getElementById('step1');
+            const requiredFields = step1.querySelectorAll('[required]');
+            let valid = true;
+
+            for (const field of requiredFields) {
+                if (!field.value || field.value === '') {
+                    field.focus();
+                    field.reportValidity();
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) return;
+
+            // Remove required from step1 fields so browser doesn't block on hidden fields
+            step1.querySelectorAll('[required]').forEach(f => f.setAttribute('data-required', 'true'));
+            step1.querySelectorAll('[required]').forEach(f => f.removeAttribute('required'));
+
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            document.getElementById('prog2').classList.add('active');
+            document.getElementById('stepLabel').innerHTML = '<strong>Step 2</strong> of 2 — Medical Details';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function prevStep() {
-            document.getElementById("step2").classList.remove("active");
-            document.getElementById("step1").classList.add("active");
+        function goToStep1() {
+            // Restore required on step1 fields
+            const step1 = document.getElementById('step1');
+            step1.querySelectorAll('[data-required]').forEach(f => {
+                f.setAttribute('required', '');
+                f.removeAttribute('data-required');
+            });
+
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step1').classList.add('active');
+            document.getElementById('prog2').classList.remove('active');
+            document.getElementById('stepLabel').innerHTML = '<strong>Step 1</strong> of 2 — Personal & Lifestyle';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
-
 </body>
 
 </html>
