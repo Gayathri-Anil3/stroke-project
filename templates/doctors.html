@@ -37,21 +37,34 @@
             {% endif %}
 
 
-            <!-- Register Doctor -->
+            <!-- ✅ MESSAGE (success or error) -->
+            {% if message %}
+            <div class="highlight"
+                style="{% if 'error' in message.lower() or 'only' in message.lower() or 'must' in message.lower() or 'already' in message.lower() %}background:#fee2e2; color:#991b1b; border-left:4px solid #ef4444;{% else %}background:#dcfce7; color:#166534; border-left:4px solid #10b981;{% endif %} padding:14px 18px; border-radius:10px; margin-bottom:18px; font-weight:600;">
+                ⚠️ {{ message }}
+            </div>
+            {% endif %}
+
             <div class="card">
                 <h3>Register Doctor</h3>
 
-                <form method="POST" action="/add-doctor">
+                <form method="POST" action="/add-doctor" onsubmit="return validateDoctorForm(this)"
+                    class="doctor-form-horizontal">
+
                     <input type="text" name="username" placeholder="Doctor Name" required>
+
                     <select name="specialization" required>
-                        <option value="">Select Department</option>
+                        <option value="">Department</option>
                         <option value="Cardiology">Cardiology</option>
                         <option value="Neurology">Neurology</option>
                     </select>
-                    <input type="email" name="email" placeholder="Email" required>
-                    <input type="text" name="phone" placeholder="Phone" required>
 
-                    <button type="submit">Add Doctor</button>
+                    <input type="email" name="email" id="doctorEmail" placeholder="Email" required>
+
+                    <input type="text" name="phone" id="doctorPhone" placeholder="Phone" maxlength="10" required>
+
+                    <button type="submit">Add</button>
+
                 </form>
             </div>
 
@@ -88,6 +101,34 @@
         </div>
 
     </div>
+
+    <script>
+        function validateDoctorForm(form) {
+            const email = form.querySelector('#doctorEmail').value.trim().toLowerCase();
+            const phone = form.querySelector('#doctorPhone').value.trim();
+
+            // Email domain check
+            const emailPattern = /^[\w.%+\-]+@(gmail\.com|yahoo\.com|yahoo\.in|yahoo\.co\.in)$/i;
+            if (!emailPattern.test(email)) {
+                alert('Only Gmail or Yahoo email addresses are allowed.\nExamples: doctor@gmail.com, doctor@yahoo.com');
+                return false;
+            }
+
+            // Phone: exactly 10 digits
+            const phonePattern = /^\d{10}$/;
+            if (!phonePattern.test(phone)) {
+                alert('Phone number must be exactly 10 digits (numbers only, no spaces or dashes).');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Allow only digits in phone field
+        document.getElementById('doctorPhone').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '');
+        });
+    </script>
 
 </body>
 

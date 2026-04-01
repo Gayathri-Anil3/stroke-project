@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verify OTP — StrokePredict</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#4361ee;--primary-dark:#3a0ca3;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;min-height:100vh;display:flex;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);overflow:hidden;}
+.hero-panel{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 70px;color:white;position:relative;}
+.hero-panel .brand{font-size:1.4rem;font-weight:800;letter-spacing:-0.5px;margin-bottom:50px;position:relative;}
+.hero-panel .brand span{color:#818cf8;}
+.hero-panel h1{font-size:3rem;font-weight:800;line-height:1.15;margin-bottom:18px;position:relative;}
+.hero-panel h1 .accent{background:linear-gradient(135deg,#818cf8,#4361ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-panel p{font-size:1.1rem;color:rgba(255,255,255,0.6);max-width:380px;line-height:1.6;position:relative;}
+.features{margin-top:40px;display:flex;flex-direction:column;gap:14px;position:relative;}
+.feature-item{display:flex;align-items:center;gap:12px;font-size:0.92rem;color:rgba(255,255,255,0.75);}
+.feature-item .icon{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.form-panel{width:500px;display:flex;align-items:center;justify-content:center;padding:40px;}
+.card{width:100%;background:rgba(255,255,255,0.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:40px 38px;}
+.card h2{font-size:1.6rem;font-weight:800;color:white;margin-bottom:6px;}
+.card .subtitle{font-size:0.9rem;color:rgba(255,255,255,0.5);margin-bottom:30px;}
+.form-group{margin-bottom:20px;position:relative;}
+.form-group label{display:block;font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.7);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;}
+.form-control{width:100%;padding:13px 16px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.12);border-radius:12px;color:white;font-family:'Outfit',sans-serif;font-size:0.95rem;transition:all 0.3s;}
+.form-control::placeholder{color:rgba(255,255,255,0.3);}
+.form-control:focus{outline:none;border-color:var(--primary);background:rgba(255,255,255,0.1);box-shadow:0 0 0 3px rgba(67,97,238,0.2);}
+.form-control.valid{border-color:#10b981!important;}
+.form-control.invalid{border-color:#ef4444!important;}
+.field-hint{font-size:0.75rem;margin-top:5px;min-height:1rem;}
+.field-hint.ok{color:#34d399;}
+.field-hint.err{color:#fca5a5;}
+.error-msg{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:12px 16px;border-radius:10px;margin-bottom:22px;text-align:center;font-size:0.88rem;font-weight:500;}
+.success-msg{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;padding:12px 16px;border-radius:10px;margin-bottom:22px;text-align:center;font-size:0.88rem;font-weight:500;}
+.btn-primary{width:100%;padding:15px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border:none;border-radius:14px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 20px rgba(67,97,238,0.4);margin-top:6px;}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(67,97,238,0.5);}
+.btn-green{width:100%;padding:15px;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;border-radius:14px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 20px rgba(16,185,129,0.4);margin-top:6px;}
+.btn-green:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(16,185,129,0.5);}
+.auth-links{text-align:center;margin-top:22px;font-size:0.88rem;color:rgba(255,255,255,0.5);}
+.auth-links a{color:#818cf8;text-decoration:none;font-weight:600;}
+.auth-links a:hover{color:white;}
+.back-home{position:absolute;top:30px;right:30px;color:rgba(255,255,255,0.5);text-decoration:none;font-size:0.85rem;font-weight:500;transition:color 0.2s;}
+.back-home:hover{color:white;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.forgot-row{display:flex;justify-content:flex-end;margin-top:-12px;margin-bottom:16px;}
+.forgot-link{font-size:0.82rem;color:#818cf8;text-decoration:none;font-weight:600;}
+.forgot-link:hover{color:white;}
+.pw-toggle{position:absolute;right:14px;top:36px;cursor:pointer;font-size:1.1rem;user-select:none;}
+.pw-rules{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;margin-top:8px;}
+.pw-rules p{font-size:0.75rem;color:rgba(255,255,255,0.4);margin-bottom:7px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;}
+.rule{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:rgba(255,255,255,0.45);margin-bottom:4px;transition:color 0.25s;}
+.rule.pass{color:#34d399;}
+.rule.fail{color:#fca5a5;}
+.rule .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.2);flex-shrink:0;transition:background 0.25s;}
+.rule.pass .dot{background:#10b981;}
+.rule.fail .dot{background:#ef4444;}
+.otp-boxes{display:flex;gap:10px;justify-content:center;margin-bottom:8px;}
+.otp-box{width:52px;height:58px;border-radius:12px;background:rgba(255,255,255,0.07);border:1.5px solid rgba(255,255,255,0.2);color:white;font-size:1.6rem;font-weight:700;text-align:center;font-family:'Outfit',sans-serif;transition:all 0.3s;}
+.otp-box:focus{outline:none;border-color:var(--primary);background:rgba(255,255,255,0.12);box-shadow:0 0 0 3px rgba(67,97,238,0.25);}
+.otp-sent-info{background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:14px 18px;text-align:center;margin-bottom:20px;}
+.otp-sent-info .icon-big{font-size:2rem;margin-bottom:8px;}
+.otp-sent-info p{font-size:0.88rem;color:rgba(255,255,255,0.65);margin:0;}
+.otp-sent-info strong{color:#818cf8;}
+.resend-row{text-align:center;margin-top:14px;font-size:0.83rem;color:rgba(255,255,255,0.4);}
+.resend-row a{color:#818cf8;font-weight:600;text-decoration:none;}
+@media(max-width:900px){body{flex-direction:column;overflow:auto;}.hero-panel{padding:40px 30px;}.hero-panel h1{font-size:2rem;}.form-panel{width:100%;}.form-row{grid-template-columns:1fr;}.features,.steps-list{display:none;}}
+</style>
+</head>
+<body>
+<a href="/forgot-password" class="back-home">← Back</a>
+<div class="hero-panel">
+  <div style="position:absolute;width:380px;height:380px;background:radial-gradient(circle,rgba(99,102,241,0.25),transparent 70%);top:15%;left:-70px;border-radius:50%;"></div>
+  <div class="brand">❤️ Stroke<span>Predict</span></div>
+  <h1>Check your<br><span class="accent">inbox.</span></h1>
+  <p>A 6-digit OTP has been sent to your registered email address. Enter it below to verify your identity.</p>
+  <div class="features" style="margin-top:40px;">
+    <div class="feature-item"><div class="icon">⏱️</div><span>OTP is valid for 10 minutes</span></div>
+    <div class="feature-item"><div class="icon">🔒</div><span>One-time use only</span></div>
+    <div class="feature-item"><div class="icon">🔄</div><span>Request a new OTP if expired</span></div>
+  </div>
+</div>
+<div class="form-panel">
+  <div class="card">
+    <h2>Enter OTP 🔢</h2>
+    <div class="subtitle">Verify your identity to reset your password.</div>
+    {% if message %}
+    <div class="error-msg">{{ message }}</div>
+    {% endif %}
+    <div class="otp-sent-info">
+      <div class="icon-big">📧</div>
+      <p>A 6-digit OTP has been sent to<br><strong>{{ email }}</strong></p>
+      <p style="margin-top:6px;font-size:0.78rem;color:rgba(255,255,255,0.4);">Check your spam folder if you don't see it.</p>
+    </div>
+    <form action="/verify-otp" method="POST" id="otpForm" novalidate>
+      <div class="form-group">
+        <label>Enter 6-Digit OTP</label>
+        <div class="otp-boxes">
+          <input type="text" class="otp-box" maxlength="1" id="o1" inputmode="numeric">
+          <input type="text" class="otp-box" maxlength="1" id="o2" inputmode="numeric">
+          <input type="text" class="otp-box" maxlength="1" id="o3" inputmode="numeric">
+          <input type="text" class="otp-box" maxlength="1" id="o4" inputmode="numeric">
+          <input type="text" class="otp-box" maxlength="1" id="o5" inputmode="numeric">
+          <input type="text" class="otp-box" maxlength="1" id="o6" inputmode="numeric">
+        </div>
+        <input type="hidden" name="otp" id="otp-combined">
+      </div>
+      <button type="submit" class="btn-primary" style="background:linear-gradient(135deg,#6366f1,#4338ca);box-shadow:0 4px 20px rgba(99,102,241,0.4);">Verify OTP →</button>
+    </form>
+    <div class="resend-row">Didn't receive it? <a href="/forgot-password">Request a new OTP</a></div>
+  </div>
+</div>
+<script>
+const boxes=document.querySelectorAll('.otp-box');
+boxes.forEach((box,i)=>{
+  box.addEventListener('input',function(){
+    this.value=this.value.replace(/\D/,'');
+    if(this.value&&i<5)boxes[i+1].focus();
+    updateCombined();
+  });
+  box.addEventListener('keydown',function(e){
+    if(e.key==='Backspace'&&!this.value&&i>0)boxes[i-1].focus();
+  });
+  box.addEventListener('paste',function(e){
+    const txt=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+    txt.split('').forEach((c,j)=>{if(boxes[j])boxes[j].value=c;});
+    updateCombined();e.preventDefault();
+  });
+});
+function updateCombined(){document.getElementById('otp-combined').value=[...boxes].map(b=>b.value).join('');}
+document.getElementById('otpForm').addEventListener('submit',function(e){
+  updateCombined();
+  if(document.getElementById('otp-combined').value.length!==6){alert('Please enter all 6 digits.');e.preventDefault();}
+});
+</script>
+</body></html>

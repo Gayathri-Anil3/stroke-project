@@ -4,6 +4,10 @@ import string
 import os
 import random
 import datetime
+import re
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 import joblib
 import pandas as pd
@@ -38,6 +42,85 @@ preprocessor = joblib.load("stroke_preprocessor.pkl")
 
 app = Flask(__name__)
 app.secret_key = FLASK_SECRET
+
+
+# ─── SMTP config (loaded from .env) ──────────────────────────────────────────
+SMTP_EMAIL    = os.environ.get("SMTP_EMAIL", "")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
+
+
+# ─── Helper: Strong password validation ──────────────────────────────────────
+def validate_password(pw: str):
+    """
+    Returns None if password is strong, or an error string if not.
+    Rules:
+      • At least 8 characters
+      • At least 1 uppercase letter (A–Z)
+      • At least 1 lowercase letter (a–z)
+      • At least 1 digit (0–9)
+      • At least 1 special character (!@#$%^&*...)
+    """
+    if len(pw) < 8:
+        return "Password must be at least 8 characters long."
+    if not re.search(r'[A-Z]', pw):
+        return "Password must contain at least one uppercase letter (A–Z)."
+    if not re.search(r'[a-z]', pw):
+        return "Password must contain at least one lowercase letter (a–z)."
+    if not re.search(r'\d', pw):
+        return "Password must contain at least one number (0–9)."
+    if not re.search(r'[!@#$%^&*()\-_=+\[\]{};:\'",.<>?/\\|`~]', pw):
+        return "Password must contain at least one special character (!@#$%^&* etc.)."
+    return None
+
+
+# ─── Helper: Send OTP via Gmail SMTP ─────────────────────────────────────────
+def send_otp_email(to_email: str, patient_name: str, otp: str):
+    """
+    Sends an HTML OTP email via Gmail SMTP.
+    Returns (True, None) on success, (False, error_str) on failure.
+    Requires SMTP_EMAIL and SMTP_PASSWORD set in .env
+    """
+    if not SMTP_EMAIL or not SMTP_PASSWORD or SMTP_EMAIL == "your_gmail@gmail.com":
+        return False, "SMTP credentials not configured in .env"
+
+    subject = "StrokePredict — Your Password Reset OTP"
+    html_body = f"""
+    <div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;background:#f8fafc;border-radius:12px;overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#3a0ca3,#4361ee);padding:28px 32px;text-align:center;">
+        <h2 style="color:white;margin:0;">❤️ StrokePredict</h2>
+        <p style="color:rgba(255,255,255,0.75);margin:6px 0 0;">Password Reset Request</p>
+      </div>
+      <div style="padding:32px;">
+        <p style="font-size:15px;color:#1e293b;">Hi <strong>{patient_name}</strong>,</p>
+        <p style="color:#475569;">We received a request to reset your StrokePredict account password. Use the OTP below — it is valid for <strong>10 minutes</strong>.</p>
+        <div style="background:#1e1b4b;border-radius:12px;padding:22px;text-align:center;margin:24px 0;">
+          <p style="color:rgba(255,255,255,0.6);font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 8px;">One-Time Password</p>
+          <span style="font-size:2.4rem;font-weight:800;color:#818cf8;letter-spacing:10px;">{otp}</span>
+        </div>
+        <p style="color:#64748b;font-size:13px;">If you did not request this, please ignore this email. Your password will not change.</p>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:20px 0;">
+        <p style="color:#94a3b8;font-size:12px;text-align:center;">StrokePredict — AI-Powered Stroke Risk Assessment</p>
+      </div>
+    </div>
+    """
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"]    = f"StrokePredict <{SMTP_EMAIL}>"
+    msg["To"]      = to_email
+    msg.attach(MIMEText(html_body, "html"))
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587) as server:
+            server.ehlo()
+            server.starttls()
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
+            server.sendmail(SMTP_EMAIL, to_email, msg.as_string())
+        return True, None
+    except smtplib.SMTPAuthenticationError:
+        return False, "Gmail authentication failed. Make sure you are using a Gmail App Password, not your regular password."
+    except Exception as e:
+        return False, str(e)
 
 
 # ─── Home Route ───────────────────────────────────────────────────────────────
@@ -248,7 +331,19 @@ def send_recommendations():
 
     # Get all patients with latest prediction
     patients_resp = supabase.table("patients").select("id, name, email").execute()
-    patients = patients_resp.data or []
+    all_patients = patients_resp.data or []
+
+    # Find patients who already have at least one non-cancelled appointment
+    booked_resp = (
+        supabase.table("appointments")
+        .select("patient_id")
+        .neq("status", "Cancelled")
+        .execute()
+    )
+    booked_patient_ids = {row['patient_id'] for row in (booked_resp.data or [])}
+
+    # Keep only patients who have NOT booked any appointment
+    patients = [p for p in all_patients if p['id'] not in booked_patient_ids]
 
     for p in patients:
         pred_resp = (
@@ -366,14 +461,39 @@ def add_doctor():
 
     username       = request.form['username']
     specialization = request.form['specialization'].lower()
-    email          = request.form['email']
-    phone          = request.form['phone']
+    email          = request.form['email'].strip().lower()
+    phone          = request.form['phone'].strip()
 
     if specialization not in ['cardiology', 'neurology']:
         return render_template(
             "doctors.html",
             doctors=get_doctors(),
             message="Only Cardiology & Neurology Allowed"
+        )
+
+    # Validate email domain — only Gmail and Yahoo allowed
+    if not re.match(r'^[\w.%+\-]+@(gmail\.com|yahoo\.com|yahoo\.in|yahoo\.co\.in)$', email, re.I):
+        return render_template(
+            "doctors.html",
+            doctors=get_doctors(),
+            message="Only Gmail or Yahoo email addresses are allowed (e.g. doctor@gmail.com)."
+        )
+
+    # Validate phone — exactly 10 digits
+    if not re.match(r'^\d{10}$', phone):
+        return render_template(
+            "doctors.html",
+            doctors=get_doctors(),
+            message="Phone number must be exactly 10 digits."
+        )
+
+    # Check for duplicate email
+    existing = supabase.table("doctors").select("id").eq("email", email).execute()
+    if existing.data:
+        return render_template(
+            "doctors.html",
+            doctors=get_doctors(),
+            message="A doctor with this email already exists."
         )
 
     password = generate_password()
@@ -429,11 +549,11 @@ def doctor_login():
 
 @app.route('/doctor-login', methods=['POST'])
 def doctor_login_post():
-    email          = request.form['email']
-    password       = request.form['password']
-    specialization = request.form['specialization'].lower()
+    email          = request.form.get('email', '').strip().lower()
+    password       = request.form.get('password', '')
+    specialization = request.form.get('specialization', '').strip().lower()
 
-    if specialization not in ['cardiology', 'neurology']:
+    if specialization.lower() not in ['cardiology', 'neurology']:
         return render_template(
             "doctor-login.html",
             message="Access Denied – Unauthorized Department"
@@ -459,8 +579,117 @@ def doctor_login_post():
     else:
         return render_template(
             "doctor-login.html",
-            message="Invalid Email or Password"
+            message="Invalid Email or Password. Please check your credentials."
         )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  DOCTOR FORGOT PASSWORD — Step 1: Enter email → send OTP
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/doctor-forgot-password', methods=['GET', 'POST'])
+def doctor_forgot_password():
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip().lower()
+
+        try:
+            resp = supabase.table('doctors').select('id, username, email, phone').eq('email', email).eq('status', 'active').execute()
+        except Exception as e:
+            return render_template('doctor-forgot-password.html', message=f'Database error: {e}')
+
+        if not resp.data:
+            return render_template('doctor-forgot-password.html',
+                message='No active doctor account found with that email. Contact your admin.')
+
+        doctor = resp.data[0]
+
+        # Generate 6-digit OTP
+        otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+
+        # Store in session with doc_ prefix to avoid conflict with patient OTP
+        session['doc_otp']            = otp
+        session['doc_otp_email']      = email
+        session['doc_otp_doctor_id']  = doctor['id']
+        session['doc_otp_expires']    = (datetime.datetime.utcnow() + datetime.timedelta(minutes=10)).isoformat()
+
+        # Send OTP via email
+        sent, err = send_otp_email(email, doctor.get('username', 'Doctor'), otp)
+        if not sent:
+            return render_template('doctor-forgot-password.html',
+                message=f'Could not send OTP email: {err}. Please check SMTP settings in .env')
+
+        return render_template('doctor-verify-otp.html', email=email)
+
+    return render_template('doctor-forgot-password.html')
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  DOCTOR FORGOT PASSWORD — Step 2: Verify OTP
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/doctor-verify-otp', methods=['POST'])
+def doctor_verify_otp():
+    entered_otp = request.form.get('otp', '').strip()
+    stored_otp  = session.get('doc_otp')
+    expires_str = session.get('doc_otp_expires')
+    otp_email   = session.get('doc_otp_email')
+
+    if not stored_otp or not otp_email:
+        return render_template('doctor-forgot-password.html',
+            message='Session expired. Please request a new OTP.')
+
+    # Check expiry
+    try:
+        if datetime.datetime.utcnow() > datetime.datetime.fromisoformat(expires_str):
+            session.pop('doc_otp', None)
+            return render_template('doctor-forgot-password.html',
+                message='OTP has expired. Please request a new one.')
+    except Exception:
+        pass
+
+    if entered_otp != stored_otp:
+        return render_template('doctor-verify-otp.html',
+            email=otp_email,
+            message='Incorrect OTP. Please try again.')
+
+    session['doc_otp_verified'] = True
+    return render_template('doctor-reset-password.html')
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  DOCTOR FORGOT PASSWORD — Step 3: Reset Password
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/doctor-reset-password', methods=['GET', 'POST'])
+def doctor_reset_password():
+    if not session.get('doc_otp_verified') or not session.get('doc_otp_doctor_id'):
+        return redirect('/doctor-forgot-password')
+
+    if request.method == 'POST':
+        new_pw  = request.form.get('new_password', '')
+        conf_pw = request.form.get('confirm_password', '')
+
+        pw_err = validate_password(new_pw)
+        if pw_err:
+            return render_template('doctor-reset-password.html', message=pw_err)
+        if new_pw != conf_pw:
+            return render_template('doctor-reset-password.html',
+                message='Passwords do not match. Please try again.')
+
+        try:
+            supabase.table('doctors').update({'password': new_pw}).eq(
+                'id', session['doc_otp_doctor_id']).execute()
+        except Exception as e:
+            return render_template('doctor-reset-password.html', message=f'Database error: {e}')
+
+        # Clear doctor OTP session data
+        for k in ['doc_otp', 'doc_otp_email', 'doc_otp_doctor_id', 'doc_otp_expires', 'doc_otp_verified']:
+            session.pop(k, None)
+
+        return render_template('doctor-login.html',
+            message='✅ Password reset successfully! Please sign in with your new password.')
+
+    return render_template('doctor-reset-password.html')
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -659,21 +888,32 @@ def add_prescription():
 @app.route('/patient-register', methods=['GET', 'POST'])
 def patient_register():
     if request.method == 'POST':
-        name     = request.form.get('name')
-        email    = request.form.get('email')
-        phone    = request.form.get('phone')
-        password = request.form.get('password')
+        name     = request.form.get('name', '').strip()
+        email    = request.form.get('email', '').strip().lower()
+        phone    = request.form.get('phone', '').strip()
+        password = request.form.get('password', '')
+
+        # --- Server-side validation ---
+        if not re.match(r'^[\w.%+\-]+@(gmail\.com|yahoo\.com|yahoo\.in|yahoo\.co\.in)$', email, re.I):
+            return render_template('patient-register.html',
+                message='Only Gmail or Yahoo email addresses are allowed.')
+        if not re.match(r'^[6-9]\d{9}$', phone):
+            return render_template('patient-register.html',
+                message='Phone number must be exactly 10 digits and start with 6–9.')
+        pw_err = validate_password(password)
+        if pw_err:
+            return render_template('patient-register.html', message=pw_err)
 
         try:
-            existing = supabase.table("patients").select("id").eq("email", email).execute()
+            existing = supabase.table('patients').select('id').eq('email', email).execute()
             if existing.data:
-                return render_template("patient-register.html", message="Email already registered. Please login.")
+                return render_template('patient-register.html', message='Email already registered. Please login.')
 
-            response = supabase.table("patients").insert({
-                "name":     name,
-                "email":    email,
-                "phone":    phone,
-                "password": password
+            response = supabase.table('patients').insert({
+                'name':     name,
+                'email':    email,
+                'phone':    phone,
+                'password': password
             }).execute()
 
             if response.data:
@@ -681,10 +921,10 @@ def patient_register():
                 session['patient_name'] = name
                 return redirect('/patient-dashboard')
             else:
-                return render_template("patient-register.html", message="Registration failed. Try again.")
+                return render_template('patient-register.html', message='Registration failed. Try again.')
         except Exception as e:
-            print(f"Registration error: {e}")
-            return render_template("patient-register.html", message=f"Database error: {e}")
+            print(f'Registration error: {e}')
+            return render_template('patient-register.html', message=f'Database error: {e}')
 
     return render_template('patient-register.html')
 
@@ -692,15 +932,15 @@ def patient_register():
 @app.route('/patient-login', methods=['GET', 'POST'])
 def patient_login():
     if request.method == 'POST':
-        email    = request.form.get('email')
-        password = request.form.get('password')
+        email    = request.form.get('email', '').strip().lower()
+        password = request.form.get('password', '')
 
         try:
             response = (
-                supabase.table("patients")
-                .select("*")
-                .eq("email", email)
-                .eq("password", password)
+                supabase.table('patients')
+                .select('*')
+                .eq('email', email)
+                .eq('password', password)
                 .execute()
             )
 
@@ -709,12 +949,121 @@ def patient_login():
                 session['patient_name'] = response.data[0]['name']
                 return redirect('/patient-dashboard')
             else:
-                return render_template("patient-login.html", message="Invalid Email or Password. Register first if you don't have an account.")
+                return render_template('patient-login.html',
+                    message="Invalid Email or Password. Register first if you don't have an account.")
         except Exception as e:
-            print(f"Login error: {e}")
-            return render_template("patient-login.html", message=f"Database error: {e}")
+            print(f'Login error: {e}')
+            return render_template('patient-login.html', message=f'Database error: {e}')
 
-    return render_template("patient-login.html")
+    return render_template('patient-login.html')
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  FORGOT PASSWORD — Step 1: Enter email → generate OTP
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip().lower()
+        try:
+            resp = supabase.table('patients').select('id, name, phone').eq('email', email).execute()
+        except Exception as e:
+            return render_template('forgot-password.html', message=f'Database error: {e}')
+
+        if not resp.data:
+            return render_template('forgot-password.html',
+                message='No account found with that email. Please check or register.')
+
+        patient = resp.data[0]
+
+        # Generate 6-digit OTP
+        otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
+
+        # Store in session (valid 10 min)
+        session['otp']            = otp
+        session['otp_email']      = email
+        session['otp_patient_id'] = patient['id']
+        session['otp_expires']    = (datetime.datetime.utcnow() + datetime.timedelta(minutes=10)).isoformat()
+
+        # Send OTP via email
+        sent, err = send_otp_email(email, patient.get('name', 'User'), otp)
+        if not sent:
+            return render_template('forgot-password.html',
+                message=f'Could not send OTP email: {err}. Please check your SMTP settings in .env')
+
+        return render_template('verify-otp.html', email=email)
+
+    return render_template('forgot-password.html')
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  FORGOT PASSWORD — Step 2: Verify OTP
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/verify-otp', methods=['POST'])
+def verify_otp():
+    entered_otp = request.form.get('otp', '').strip()
+    stored_otp  = session.get('otp')
+    expires_str = session.get('otp_expires')
+    otp_email   = session.get('otp_email')
+
+    if not stored_otp or not otp_email:
+        return render_template('forgot-password.html',
+            message='Session expired. Please request a new OTP.')
+
+    # Check expiry
+    try:
+        if datetime.datetime.utcnow() > datetime.datetime.fromisoformat(expires_str):
+            session.pop('otp', None)
+            return render_template('forgot-password.html',
+                message='OTP has expired. Please request a new one.')
+    except Exception:
+        pass
+
+    if entered_otp != stored_otp:
+        return render_template('verify-otp.html',
+            email=otp_email,
+            message='Incorrect OTP. Please try again.')
+
+    session['otp_verified'] = True
+    return render_template('reset-password.html')
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+#  FORGOT PASSWORD — Step 3: Reset Password
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route('/reset-password', methods=['GET', 'POST'])
+def reset_password():
+    if not session.get('otp_verified') or not session.get('otp_patient_id'):
+        return redirect('/forgot-password')
+
+    if request.method == 'POST':
+        new_pw  = request.form.get('new_password', '')
+        conf_pw = request.form.get('confirm_password', '')
+
+        pw_err = validate_password(new_pw)
+        if pw_err:
+            return render_template('reset-password.html', message=pw_err)
+        if new_pw != conf_pw:
+            return render_template('reset-password.html',
+                message='Passwords do not match. Please try again.')
+
+        try:
+            supabase.table('patients').update({'password': new_pw}).eq(
+                'id', session['otp_patient_id']).execute()
+        except Exception as e:
+            return render_template('reset-password.html', message=f'Database error: {e}')
+
+        # Clear OTP session data
+        for k in ['otp', 'otp_email', 'otp_patient_id', 'otp_expires', 'otp_verified']:
+            session.pop(k, None)
+
+        return render_template('patient-login.html',
+            message='✅ Password reset successfully! Please sign in with your new password.')
+
+    return render_template('reset-password.html')
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -825,6 +1174,7 @@ def book_doctor():
         return redirect('/patient-login')
 
     patient_id = session['patient_id']
+    
 
     # Check prediction exists
     pred_resp = (
@@ -1045,9 +1395,10 @@ def predict_stroke():
             smoking_status = request.form['smoking_status']
 
             # ---------- MEDICAL ----------
-            hypertension  = int(request.form['hypertension'])
-            heart_disease = int(request.form['heart_disease'])
+            hypertension   = int(request.form['hypertension'])
+            heart_disease  = int(request.form['heart_disease'])
             family_history = int(request.form['family_history'])
+            diabetes_history = int(request.form.get('diabetes_history', 0))
 
             # ---------- BODY ----------
             height = float(request.form['height'])

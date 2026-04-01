@@ -1,620 +1,840 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stroke Risk Assessment — StrokePredict</title>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet">
-    <style>
-        :root {
-            --primary: #4361ee;
-            --primary-dark: #3a0ca3;
-            --bg: #f0f4ff;
-            --sidebar: #1e1b4b;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Outfit', sans-serif;
-            background: var(--bg);
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 260px;
-            background: var(--sidebar);
-            height: 100vh;
-            padding: 30px 20px;
-            position: fixed;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar .logo {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: white;
-            margin-bottom: 40px;
-            text-align: center;
-        }
-
-        .sidebar .logo span {
-            color: #818cf8;
-        }
-
-        .sidebar ul {
-            list-style: none;
-        }
-
-        .sidebar li {
-            margin-bottom: 6px;
-        }
-
-        .sidebar a {
-            text-decoration: none;
-            color: #a5b4fc;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 15px;
-            border-radius: 10px;
-            transition: all 0.2s;
-            font-size: 0.95rem;
-        }
-
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: rgba(99, 102, 241, 0.25);
-            color: white;
-        }
-
-        .sidebar .logout-link {
-            color: #fca5a5 !important;
-        }
-
-        .sidebar .logout-link:hover {
-            background: rgba(239, 68, 68, 0.2) !important;
-        }
-
-        .patient-info {
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
-            padding: 14px;
-            margin-bottom: 25px;
-            color: white;
-        }
-
-        .patient-info .label {
-            font-size: 0.75rem;
-            color: #a5b4fc;
-            margin-bottom: 4px;
-        }
-
-        .patient-info .name {
-            font-weight: 700;
-            font-size: 1rem;
-        }
-
-        /* Main */
-        .main-content {
-            margin-left: 260px;
-            padding: 40px;
-            width: calc(100% - 260px);
-        }
-
-        .page-header {
-            margin-bottom: 28px;
-        }
-
-        .page-header h1 {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: #1e1b4b;
-        }
-
-        .page-header p {
-            color: #64748b;
-            margin-top: 4px;
-        }
-
-        /* Error */
-        .error-msg {
-            background: #fee2e2;
-            color: #dc2626;
-            padding: 14px 18px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            border: 1px solid #fca5a5;
-        }
-
-        /* Progress bar */
-        .progress-strip {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 28px;
-        }
-
-        .progress-dot {
-            flex: 1;
-            height: 6px;
-            border-radius: 3px;
-            background: #e2e8f0;
-            transition: background 0.4s;
-        }
-
-        .progress-dot.active {
-            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
-        }
-
-        .step-indicator {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #64748b;
-            margin-bottom: 20px;
-        }
-
-        .step-indicator strong {
-            color: var(--primary);
-        }
-
-        /* Form card */
-        .form-card {
-            background: white;
-            border-radius: 20px;
-            padding: 36px;
-            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
-        }
-
-        .step {
-            display: none;
-        }
-
-        .step.active {
-            display: block;
-        }
-
-        /* Section headings */
-        .section-title {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #1e1b4b;
-            margin-bottom: 20px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #f1f5f9;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        /* Form grid */
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px 24px;
-            margin-bottom: 28px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group label {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 6px;
-        }
-
-        .form-group input,
-        .form-group select {
-            padding: 12px 14px;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 10px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.92rem;
-            color: #1e1b4b;
-            background: #f8fafc;
-            transition: all 0.2s;
-            appearance: auto;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
-        }
-
-        .form-group input::placeholder {
-            color: #94a3b8;
-        }
-
-        /* Buttons */
-        .btn-row {
-            display: flex;
-            gap: 14px;
-            margin-top: 30px;
-        }
-
-        .btn-next {
-            flex: 1;
-            padding: 14px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.35);
-        }
-
-        .btn-next:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.45);
-        }
-
-        .btn-back {
-            padding: 14px 28px;
-            background: #f1f5f9;
-            color: #374151;
-            border: none;
-            border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-back:hover {
-            background: #e2e8f0;
-        }
-
-        .btn-submit {
-            flex: 1;
-            padding: 15px;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.35);
-        }
-
-        .btn-submit:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.45);
-        }
-
-        @media (max-width: 800px) {
-            .sidebar {
-                display: none;
-            }
-
-            .main-content {
-                margin-left: 0;
-                width: 100%;
-                padding: 20px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stroke Risk Assessment — StrokePredict</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#4361ee;--primary-dark:#3a0ca3;--bg:#f0f4ff;--sidebar:#1e1b4b;--green:#22c55e;--yellow:#f59e0b;--red:#ef4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);display:flex;min-height:100vh;}
+.sidebar{width:260px;background:var(--sidebar);height:100vh;padding:30px 20px;position:fixed;display:flex;flex-direction:column;}
+.sidebar .logo{font-size:1.3rem;font-weight:800;color:white;margin-bottom:40px;text-align:center;}
+.sidebar .logo span{color:#818cf8;}
+.sidebar ul{list-style:none;}
+.sidebar li{margin-bottom:6px;}
+.sidebar a{text-decoration:none;color:#a5b4fc;font-weight:500;display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:10px;transition:all 0.2s;font-size:0.95rem;}
+.sidebar a:hover,.sidebar a.active{background:rgba(99,102,241,0.25);color:white;}
+.sidebar .logout-link{color:#fca5a5!important;}
+.sidebar .logout-link:hover{background:rgba(239,68,68,0.2)!important;}
+.patient-info{background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;margin-bottom:25px;color:white;}
+.patient-info .label{font-size:0.75rem;color:#a5b4fc;margin-bottom:4px;}
+.patient-info .name{font-weight:700;font-size:1rem;}
+.main-content{margin-left:260px;padding:40px;width:calc(100% - 260px);}
+.page-header{margin-bottom:28px;}
+.page-header h1{font-size:1.8rem;font-weight:800;color:#1e1b4b;}
+.page-header p{color:#64748b;margin-top:4px;}
+.error-msg{background:#fee2e2;color:#dc2626;padding:14px 18px;border-radius:12px;margin-bottom:20px;font-weight:600;font-size:0.9rem;border:1px solid #fca5a5;}
+.progress-strip{display:flex;gap:8px;margin-bottom:28px;}
+.progress-dot{flex:1;height:6px;border-radius:3px;background:#e2e8f0;transition:background 0.4s;}
+.progress-dot.active{background:linear-gradient(90deg,var(--primary),var(--primary-dark));}
+.step-indicator{font-size:0.85rem;font-weight:600;color:#64748b;margin-bottom:20px;}
+.step-indicator strong{color:var(--primary);}
+.form-card{background:white;border-radius:20px;padding:36px;box-shadow:0 4px 25px rgba(0,0,0,0.06);}
+.step{display:none;}
+.step.active{display:block;}
+.section-title{font-size:1.05rem;font-weight:700;color:#1e1b4b;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #f1f5f9;display:flex;align-items:center;gap:8px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-bottom:28px;}
+.form-group{display:flex;flex-direction:column;position:relative;}
+.form-group label{font-size:0.82rem;font-weight:600;color:#374151;margin-bottom:6px;}
+.form-group input,.form-group select{padding:12px 14px;border:2px solid #e2e8f0;border-radius:10px;font-family:'Outfit',sans-serif;font-size:0.92rem;color:#1e1b4b;background:#f8fafc;transition:all 0.2s;appearance:auto;}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--primary);background:white;box-shadow:0 0 0 3px rgba(67,97,238,0.1);}
+.form-group input.zone1{border-color:var(--green)!important;background:#f0fdf4;}
+.form-group input.zone2{border-color:var(--yellow)!important;background:#fffbeb;}
+.form-group input.zone3{border-color:var(--red)!important;background:#fef2f2;}
+.form-group input[readonly]{background:#f1f5f9;color:#64748b;cursor:not-allowed;border-color:#cbd5e1;}
+.form-group input:disabled,.form-group select:disabled{background:#f1f5f9;color:#94a3b8;cursor:not-allowed;opacity:0.7;}
+.hint-label{font-size:0.72rem;color:#64748b;margin-top:4px;min-height:1rem;font-style:italic;}
+.hint-label.warn{color:#d97706;font-weight:600;}
+.field-error{font-size:0.72rem;color:#dc2626;margin-top:4px;font-weight:600;display:none;}
+.field-error.visible{display:block;}
+.peds-note{font-size:0.7rem;color:#7c3aed;margin-top:4px;font-weight:600;display:none;}
+.gate-notice{background:linear-gradient(135deg,#ede9fe,#e0e7ff);border:1px solid #a5b4fc;border-radius:12px;padding:16px 20px;margin-bottom:24px;font-size:0.88rem;color:#3730a3;font-weight:500;display:none;}
+.gate-notice.visible{display:block;}
+.btn-row{display:flex;gap:14px;margin-top:30px;}
+.btn-next{flex:1;padding:14px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 15px rgba(67,97,238,0.35);}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(67,97,238,0.45);}
+.btn-back{padding:14px 28px;background:#f1f5f9;color:#374151;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-back:hover{background:#e2e8f0;}
+.btn-submit{flex:1;padding:15px;background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.3s;box-shadow:0 4px 15px rgba(16,185,129,0.35);}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(16,185,129,0.45);}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:999;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;border-radius:20px;padding:32px;max-width:520px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-box h3{font-size:1.1rem;font-weight:800;color:#1e1b4b;margin-bottom:16px;}
+.modal-box .warn-list{list-style:none;margin-bottom:20px;}
+.modal-box .warn-list li{padding:10px 14px;background:#fffbeb;border-left:4px solid #f59e0b;border-radius:6px;margin-bottom:8px;font-size:0.85rem;color:#78350f;}
+.modal-box .modal-confirm{display:flex;align-items:flex-start;gap:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-bottom:20px;}
+.modal-box .modal-confirm input[type=checkbox]{width:18px;height:18px;margin-top:2px;cursor:pointer;}
+.modal-box .modal-confirm label{font-size:0.85rem;color:#166534;font-weight:600;cursor:pointer;}
+.modal-box .modal-btns{display:flex;gap:12px;}
+.modal-box .modal-cancel{flex:1;padding:11px;border:2px solid #e2e8f0;border-radius:10px;background:white;color:#374151;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;}
+.modal-box .modal-proceed{flex:1;padding:11px;background:linear-gradient(135deg,#f59e0b,#d97706);color:white;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;cursor:pointer;}
+.hard-block-banner{background:#fee2e2;border:1px solid #fca5a5;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:0.85rem;color:#991b1b;font-weight:600;display:none;}
+.hard-block-banner.visible{display:block;}
+.derived-row{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px;margin-bottom:28px;}
+.derived-box{background:linear-gradient(135deg,#ede9fe,#e0e7ff);border-radius:14px;padding:18px;border:1px solid #c4b5fd;}
+.derived-box .d-label{font-size:0.75rem;font-weight:700;color:#5b21b6;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.derived-box .d-value{font-size:1.6rem;font-weight:800;color:#3730a3;}
+.derived-box .d-unit{font-size:0.8rem;color:#7c3aed;margin-left:4px;}
+.derived-box .d-note{font-size:0.72rem;color:#6d28d9;margin-top:6px;}
+.derived-box.warn-zone{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fcd34d;}
+.derived-box.warn-zone .d-label,.derived-box.warn-zone .d-value{color:#92400e;}
+.derived-box.warn-zone .d-note{color:#b45309;}
+@media(max-width:800px){.sidebar{display:none;}.main-content{margin-left:0;width:100%;padding:20px;}.form-grid,.derived-row{grid-template-columns:1fr;}}
+</style>
 </head>
-
 <body>
-    <!-- Sidebar -->
-    <div class="sidebar">
-        <div class="logo">❤️ Stroke<span>Predict</span></div>
-        <div class="patient-info">
-            <div class="label">Patient</div>
-            <div class="name">{{ patient_name }}</div>
+<div class="sidebar">
+  <div class="logo">&#10084;&#65039; Stroke<span>Predict</span></div>
+  <div class="patient-info">
+    <div class="label">Patient</div>
+    <div class="name">{{ patient_name }}</div>
+  </div>
+  <ul>
+    <li><a href="/patient-dashboard">&#127968; Dashboard</a></li>
+    <li><a href="/predict-stroke" class="active">&#128203; Assessment</a></li>
+    <li><a href="/book-doctor">&#129514; Book a Doctor</a></li>
+    <li><a href="/my-appointments">&#128197; Appointments</a></li>
+    <li style="margin-top:40px;"><a href="/patient-logout" class="logout-link">&#128682; Logout</a></li>
+  </ul>
+</div>
+
+<div class="main-content">
+  <div class="page-header">
+    <h1>&#128300; Stroke Risk Assessment</h1>
+    <p>Complete the health form to receive your AI-powered personalized stroke risk prediction.</p>
+  </div>
+
+  {% if error_message %}
+  <div class="error-msg">&#9888;&#65039; {{ error_message }}</div>
+  {% endif %}
+
+  <div class="progress-strip">
+    <div class="progress-dot active" id="prog1"></div>
+    <div class="progress-dot" id="prog2"></div>
+  </div>
+  <div class="step-indicator" id="stepLabel"><strong>Step 1</strong> of 2 &mdash; Personal &amp; Lifestyle</div>
+
+  <!-- Hard-block banner (cross-field) -->
+  <div class="hard-block-banner" id="hardBlockBanner"></div>
+
+  <div class="form-card">
+    <form method="POST" action="/predict-stroke" id="mainForm" novalidate>
+
+      <!-- ══════════════ STEP 1 ══════════════ -->
+      <div id="step1" class="step active">
+
+        <div class="section-title">&#128100; Basic Information</div>
+
+        <div class="gate-notice visible" id="gateNotice">
+          &#128274; Please select <strong>Gender</strong> and enter <strong>Age</strong> first. All clinical fields will unlock once both are provided.
         </div>
-        <ul>
-            <li><a href="/patient-dashboard">🏠 Dashboard</a></li>
-            <li><a href="/predict-stroke" class="active">📋 Assessment</a></li>
-            <li><a href="/book-doctor">🩺 Book a Doctor</a></li>
-            <li><a href="/my-appointments">📅 Appointments</a></li>
-            <li style="margin-top: 40px;"><a href="/patient-logout" class="logout-link">🚪 Logout</a></li>
-        </ul>
+
+        <div class="form-grid">
+          <!-- GENDER -->
+          <div class="form-group">
+            <label for="gender">Gender <span style="color:red">*</span></label>
+            <select name="gender" id="gender" required>
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+            <div class="hint-label" id="hint-gender"></div>
+          </div>
+          <!-- AGE -->
+          <div class="form-group">
+            <label for="age">Age (years) <span style="color:red">*</span></label>
+            <input type="number" name="age" id="age" required placeholder="e.g. 45" min="1" max="120">
+            <div class="hint-label" id="hint-age">Typical range: 1&ndash;120 years</div>
+            <div class="field-error" id="err-age"></div>
+          </div>
+          <!-- EVER MARRIED -->
+          <div class="form-group">
+            <label for="ever_married">Ever Married</label>
+            <select name="ever_married" id="ever_married">
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <!-- RESIDENCE TYPE -->
+          <div class="form-group">
+            <label for="Residence_type">Residence Type</label>
+            <select name="Residence_type" id="Residence_type">
+              <option value="Urban">Urban</option>
+              <option value="Rural">Rural</option>
+            </select>
+          </div>
+          <!-- WORK TYPE -->
+          <div class="form-group">
+            <label for="work_type">Work Type</label>
+            <select name="work_type" id="work_type">
+              <option value="Private">Private</option>
+              <option value="Self-employed">Self-employed</option>
+              <option value="Govt_job">Government Job</option>
+              <option value="children">Children</option>
+              <option value="Never_worked">Never Worked</option>
+            </select>
+          </div>
+          <!-- SMOKING STATUS -->
+          <div class="form-group">
+            <label for="smoking_status">Smoking Status</label>
+            <select name="smoking_status" id="smoking_status">
+              <option value="never">Never Smoked</option>
+              <option value="former">Former Smoker</option>
+              <option value="smokes">Current Smoker</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">&#128218; Medical History</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="hypertension">Hypertension History</label>
+            <select name="hypertension" id="hypertension">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="heart_disease">Heart Disease History</label>
+            <select name="heart_disease" id="heart_disease">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="family_history">Family History of Stroke</label>
+            <select name="family_history" id="family_history">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="diabetes_history">Diabetes History</label>
+            <select name="diabetes_history" id="diabetes_history">
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">&#128163; Stress Assessment</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="stress_q1">Feel anxious or restless often?</label>
+            <select name="stress_q1" id="stress_q1"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="form-group">
+            <label for="stress_q2">Trouble sleeping due to worry?</label>
+            <select name="stress_q2" id="stress_q2"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="form-group">
+            <label for="stress_q3">Pressure at work or home?</label>
+            <select name="stress_q3" id="stress_q3"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+        </div>
+
+        <div class="section-title">&#127939; Physical Activity</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pa_q1">Exercise 30+ min/day, 5+ days/week?</label>
+            <select name="pa_q1" id="pa_q1"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="form-group">
+            <label for="pa_q2">Walk or cycle for transport regularly?</label>
+            <select name="pa_q2" id="pa_q2"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+          <div class="form-group">
+            <label for="pa_q3">Sit more than 8 hours/day?</label>
+            <select name="pa_q3" id="pa_q3"><option value="yes">Yes</option><option value="no">No</option></select>
+          </div>
+          <div class="form-group">
+            <label for="pa_q4">Do yoga, meditation, or mindfulness?</label>
+            <select name="pa_q4" id="pa_q4"><option value="no">No</option><option value="yes">Yes</option></select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-next" onclick="goToStep2()">Continue to Step 2 &rarr;</button>
+        </div>
+      </div>
+
+      <!-- ══════════════ STEP 2 ══════════════ -->
+      <div id="step2" class="step">
+
+        <div class="section-title">&#128207; Body Measurements</div>
+        <div class="form-grid">
+          <!-- HEIGHT -->
+          <div class="form-group">
+            <label for="height">Height (cm) <span style="color:red">*</span></label>
+            <input type="number" name="height" id="height" required placeholder="e.g. 170" step="0.1" disabled>
+            <div class="hint-label" id="hint-height"></div>
+            <div class="field-error" id="err-height"></div>
+          </div>
+          <!-- WEIGHT -->
+          <div class="form-group">
+            <label for="weight">Weight (kg) <span style="color:red">*</span></label>
+            <input type="number" name="weight" id="weight" required placeholder="e.g. 70" step="0.1" disabled>
+            <div class="hint-label" id="hint-weight"></div>
+            <div class="field-error" id="err-weight"></div>
+          </div>
+        </div>
+
+        <!-- DERIVED: BMI + Total Cholesterol -->
+        <div class="derived-row">
+          <div class="derived-box" id="bmi-box">
+            <div class="d-label">&#129354; BMI (auto-calculated)</div>
+            <div><span class="d-value" id="bmi-val">—</span><span class="d-unit">kg/m²</span></div>
+            <div class="d-note" id="bmi-note">Enter height and weight above</div>
+          </div>
+          <div class="derived-box" id="tc-box">
+            <div class="d-label">&#129516; Total Cholesterol (Friedewald)</div>
+            <div><span class="d-value" id="tc-val">—</span><span class="d-unit">mg/dL</span></div>
+            <div class="d-note" id="tc-note">Enter LDL, HDL &amp; Triglycerides below</div>
+          </div>
+        </div>
+        <input type="hidden" name="bmi_derived" id="bmi-hidden">
+        <input type="hidden" name="total_cholesterol_derived" id="tc-hidden">
+
+        <div class="section-title">&#128137; Blood Pressure</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="Systolic_BP">Systolic BP (mmHg) <span style="color:red">*</span></label>
+            <input type="number" name="Systolic_BP" id="Systolic_BP" required placeholder="e.g. 120" disabled>
+            <div class="hint-label" id="hint-sbp"></div>
+            <div class="peds-note" id="peds-sbp">&#128274; Pediatric BP norms depend on age, sex, and height percentile. This entry will be flagged for clinical review.</div>
+            <div class="field-error" id="err-sbp"></div>
+          </div>
+          <div class="form-group">
+            <label for="Diastolic_BP">Diastolic BP (mmHg) <span style="color:red">*</span></label>
+            <input type="number" name="Diastolic_BP" id="Diastolic_BP" required placeholder="e.g. 80" disabled>
+            <div class="hint-label" id="hint-dbp"></div>
+            <div class="peds-note" id="peds-dbp">&#128274; Pediatric BP norms depend on age, sex, and height percentile. This entry will be flagged for clinical review.</div>
+            <div class="field-error" id="err-dbp"></div>
+          </div>
+        </div>
+
+        <div class="section-title">&#129656; Blood Sugar</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="avg_glucose_level">Avg Glucose Level (mg/dL) <span style="color:red">*</span></label>
+            <input type="number" name="avg_glucose_level" id="avg_glucose_level" required placeholder="e.g. 105" step="0.1" disabled>
+            <div class="hint-label" id="hint-avg-gluc"></div>
+            <div class="field-error" id="err-avg-gluc"></div>
+          </div>
+          <div class="form-group">
+            <label for="Fasting_Blood_Glucose">Fasting Blood Glucose (mg/dL) <span style="color:red">*</span></label>
+            <input type="number" name="Fasting_Blood_Glucose" id="Fasting_Blood_Glucose" required placeholder="e.g. 95" disabled>
+            <div class="hint-label" id="hint-fbg"></div>
+            <div class="field-error" id="err-fbg"></div>
+          </div>
+          <div class="form-group">
+            <label for="HbA1c">HbA1c (%) <span style="color:red">*</span></label>
+            <input type="number" name="HbA1c" id="HbA1c" required placeholder="e.g. 5.4" step="0.1" disabled>
+            <div class="hint-label" id="hint-hba1c"></div>
+            <div class="field-error" id="err-hba1c"></div>
+          </div>
+        </div>
+
+        <div class="section-title">&#129514; Lipid Profile</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="LDL">LDL &ndash; Bad Cholesterol (mg/dL) <span style="color:red">*</span></label>
+            <input type="number" name="LDL" id="LDL" required placeholder="e.g. 110" disabled>
+            <div class="hint-label" id="hint-ldl"></div>
+            <div class="field-error" id="err-ldl"></div>
+          </div>
+          <div class="form-group">
+            <label for="HDL">HDL &ndash; Good Cholesterol (mg/dL) <span style="color:red">*</span></label>
+            <input type="number" name="HDL" id="HDL" required placeholder="e.g. 50" disabled>
+            <div class="hint-label" id="hint-hdl"></div>
+            <div class="field-error" id="err-hdl"></div>
+          </div>
+          <div class="form-group">
+            <label for="Triglycerides">Triglycerides (mg/dL) <span style="color:red">*</span></label>
+            <input type="number" name="Triglycerides" id="Triglycerides" required placeholder="e.g. 140" disabled>
+            <div class="hint-label" id="hint-tg"></div>
+            <div class="field-error" id="err-tg"></div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-back" onclick="goToStep1()">&larr; Back</button>
+          <button type="submit" class="btn-submit" id="submitBtn">&#128300; Predict Stroke Risk</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<!-- Soft-warning Modal -->
+<div class="modal-overlay" id="warnModal">
+  <div class="modal-box">
+    <h3>&#9888;&#65039; Clinical Value Verification Required</h3>
+    <ul class="warn-list" id="modalWarnList"></ul>
+    <div class="modal-confirm">
+      <input type="checkbox" id="modalConfirmChk">
+      <label for="modalConfirmChk">I confirm these values are correct and have been clinically verified.</label>
     </div>
-
-    <!-- Main Content -->
-    <div class="main-content">
-        <div class="page-header">
-            <h1>🔬 Stroke Risk Assessment</h1>
-            <p>Complete the 2-step health form to get your AI-powered risk prediction.</p>
-        </div>
-
-        {% if error_message %}
-        <div class="error-msg">⚠️ {{ error_message }}</div>
-        {% endif %}
-
-        <!-- Progress -->
-        <div class="progress-strip">
-            <div class="progress-dot active" id="prog1"></div>
-            <div class="progress-dot" id="prog2"></div>
-        </div>
-        <div class="step-indicator" id="stepLabel"><strong>Step 1</strong> of 2 — Personal & Lifestyle</div>
-
-        <!-- Form Card -->
-        <div class="form-card">
-            <form method="POST" action="/predict-stroke">
-
-                <!-- ═══════════ STEP 1 ═══════════ -->
-                <div id="step1" class="step active">
-
-                    <div class="section-title">👤 Basic Information</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Age</label>
-                            <input type="number" name="age" required placeholder="e.g. 45">
-                        </div>
-                        <div class="form-group">
-                            <label>Gender</label>
-                            <select name="gender" required>
-                                <option value="">Select</option>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Ever Married</label>
-                            <select name="ever_married" required>
-                                <option value="Yes">Yes</option>
-                                <option value="No">No</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Residence Type</label>
-                            <select name="Residence_type" required>
-                                <option value="Urban">Urban</option>
-                                <option value="Rural">Rural</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Work Type</label>
-                            <select name="work_type" required>
-                                <option value="Private">Private</option>
-                                <option value="Self-employed">Self-employed</option>
-                                <option value="Govt_job">Government Job</option>
-                                <option value="children">Children</option>
-                                <option value="Never_worked">Never Worked</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Smoking Status</label>
-                            <select name="smoking_status" required>
-                                <option value="never">Never</option>
-                                <option value="former">Former</option>
-                                <option value="smokes">Smokes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="section-title">😰 Stress Assessment</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Feel anxious or restless?</label>
-                            <select name="stress_q1">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Trouble sleeping?</label>
-                            <select name="stress_q2">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Pressure at work/home?</label>
-                            <select name="stress_q3">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="section-title">🏃 Physical Activity</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Exercise 30+ min/day?</label>
-                            <select name="pa_q1">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Walk/cycle for transport?</label>
-                            <select name="pa_q2">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Sit more than 8 hours/day?</label>
-                            <select name="pa_q3">
-                                <option value="yes">Yes</option>
-                                <option value="no">No</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Meditate regularly?</label>
-                            <select name="pa_q4">
-                                <option value="no">No</option>
-                                <option value="yes">Yes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="btn-row">
-                        <button type="button" class="btn-next" onclick="goToStep2()">Continue to Step 2 →</button>
-                    </div>
-                </div>
-
-                <!-- ═══════════ STEP 2 ═══════════ -->
-                <div id="step2" class="step">
-
-                    <div class="section-title">🏥 Medical History</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Hypertension</label>
-                            <select name="hypertension">
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Heart Disease</label>
-                            <select name="heart_disease">
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Family History of Stroke</label>
-                            <select name="family_history">
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="section-title">📏 Body Measurements</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Height (cm)</label>
-                            <input type="number" name="height" required placeholder="e.g. 170">
-                        </div>
-                        <div class="form-group">
-                            <label>Weight (kg)</label>
-                            <input type="number" name="weight" required placeholder="e.g. 72">
-                        </div>
-                    </div>
-
-                    <div class="section-title">💉 Blood Pressure</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Systolic BP (mmHg)</label>
-                            <input type="number" name="Systolic_BP" required placeholder="e.g. 120">
-                        </div>
-                        <div class="form-group">
-                            <label>Diastolic BP (mmHg)</label>
-                            <input type="number" name="Diastolic_BP" required placeholder="e.g. 80">
-                        </div>
-                    </div>
-
-                    <div class="section-title">🩸 Blood Sugar</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Avg Glucose Level</label>
-                            <input type="number" name="avg_glucose_level" required placeholder="e.g. 105">
-                        </div>
-                        <div class="form-group">
-                            <label>Fasting Blood Glucose</label>
-                            <input type="number" name="Fasting_Blood_Glucose" required placeholder="e.g. 95">
-                        </div>
-                        <div class="form-group">
-                            <label>HbA1c (%)</label>
-                            <input type="number" step="0.1" name="HbA1c" required placeholder="e.g. 5.4">
-                        </div>
-                    </div>
-
-                    <div class="section-title">🧪 Lipid Profile</div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>LDL (mg/dL)</label>
-                            <input type="number" name="LDL" required placeholder="e.g. 110">
-                        </div>
-                        <div class="form-group">
-                            <label>HDL (mg/dL)</label>
-                            <input type="number" name="HDL" required placeholder="e.g. 50">
-                        </div>
-                        <div class="form-group">
-                            <label>Triglycerides (mg/dL)</label>
-                            <input type="number" name="Triglycerides" required placeholder="e.g. 140">
-                        </div>
-                    </div>
-
-                    <div class="btn-row">
-                        <button type="button" class="btn-back" onclick="goToStep1()">← Back</button>
-                        <button type="submit" class="btn-submit">🔬 Predict Stroke Risk</button>
-                    </div>
-                </div>
-
-            </form>
-        </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">&#10006; Go Back &amp; Correct</button>
+      <button class="modal-proceed" id="modalProceedBtn" onclick="proceedWithWarnings()">&#10003; Confirm &amp; Submit</button>
     </div>
+  </div>
+</div>
 
-    <script>
-        function goToStep2() {
-            // Validate all required fields in Step 1 before proceeding
-            const step1 = document.getElementById('step1');
-            const requiredFields = step1.querySelectorAll('[required]');
-            let valid = true;
+<script>
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let softWarnings = [];
+let hardBlocks   = [];
+let clinicalFieldsUnlocked = false;
 
-            for (const field of requiredFields) {
-                if (!field.value || field.value === '') {
-                    field.focus();
-                    field.reportValidity();
-                    valid = false;
-                    break;
-                }
-            }
+// collected cross-field warnings to not duplicate
+let crossFieldWarnings = [];
 
-            if (!valid) return;
+// ══════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════
+function getGender(){ return document.getElementById('gender').value; }
+function getAge(){ return parseFloat(document.getElementById('age').value) || null; }
+function ageGroup(a){
+  if(!a) return null;
+  if(a<=12) return 'child';
+  if(a<=17) return 'teen';
+  if(a<=59) return 'adult';
+  return 'elderly';
+}
+function getVal(id){ return parseFloat(document.getElementById(id).value); }
+function setZone(id, zone){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('zone1','zone2','zone3');
+  if(zone) el.classList.add('zone'+zone);
+}
+function setHint(id, text, warn=false){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = text;
+  el.className = warn ? 'hint-label warn' : 'hint-label';
+}
+function setErr(id, text){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(text){ el.textContent=text; el.classList.add('visible'); }
+  else { el.textContent=''; el.classList.remove('visible'); }
+}
 
-            // Remove required from step1 fields so browser doesn't block on hidden fields
-            step1.querySelectorAll('[required]').forEach(f => f.setAttribute('data-required', 'true'));
-            step1.querySelectorAll('[required]').forEach(f => f.removeAttribute('required'));
+// ══════════════════════════════════════════════════════
+// GATE: Lock/Unlock clinical fields
+// ══════════════════════════════════════════════════════
+const clinicalIds = ['height','weight','Systolic_BP','Diastolic_BP',
+  'avg_glucose_level','Fasting_Blood_Glucose','HbA1c','LDL','HDL','Triglycerides'];
 
-            document.getElementById('step1').classList.remove('active');
-            document.getElementById('step2').classList.add('active');
-            document.getElementById('prog2').classList.add('active');
-            document.getElementById('stepLabel').innerHTML = '<strong>Step 2</strong> of 2 — Medical Details';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+function checkGate(){
+  const g = getGender(), a = getAge();
+  const notice = document.getElementById('gateNotice');
+  if(g && a && a>=1 && a<=120){
+    clinicalIds.forEach(id=>{ document.getElementById(id).disabled=false; });
+    notice.classList.remove('visible');
+    clinicalFieldsUnlocked = true;
+    applyAllHints();
+  } else {
+    clinicalIds.forEach(id=>{ document.getElementById(id).disabled=true; });
+    notice.classList.add('visible');
+    clinicalFieldsUnlocked = false;
+  }
+}
 
-        function goToStep1() {
-            // Restore required on step1 fields
-            const step1 = document.getElementById('step1');
-            step1.querySelectorAll('[data-required]').forEach(f => {
-                f.setAttribute('required', '');
-                f.removeAttribute('data-required');
-            });
+// ══════════════════════════════════════════════════════
+// HINT RANGE DEFINITIONS
+// ══════════════════════════════════════════════════════
+function getSBPHint(g,a){
+  const ag=ageGroup(a);
+  if(ag==='child')  return {min:85, max:115, unit:'mmHg', peds:true};
+  if(ag==='teen')   return {min:70, max:120, unit:'mmHg', peds:true};
+  if(ag==='adult')  return {min:70, max:120, unit:'mmHg', peds:false};
+  return {min:70, max:130, unit:'mmHg', peds:false};
+}
+function getDBPHint(g,a){
+  const ag=ageGroup(a);
+  if(ag==='child')  return {min:37, max:75, unit:'mmHg', peds:true};
+  if(ag==='teen')   return {min:40, max:80, unit:'mmHg', peds:true};
+  return {min:40, max:80, unit:'mmHg', peds:false};
+}
+function getFBGHint(){ return {min:70,max:99,unit:'mg/dL'}; }
+function getAvgGlucHint(){ return {min:70,max:200,unit:'mg/dL'}; }
+function getHbA1cHint(){ return {min:3.8,max:5.6,unit:'%'}; }
+function getLDLHint(g,a){
+  const ag=ageGroup(a);
+  if(ag==='child'||ag==='teen') return {min:30,max:110,unit:'mg/dL'};
+  return {min:30,max:130,unit:'mg/dL'};
+}
+function getHDLHint(g,a){
+  const ag=ageGroup(a);
+  if(ag==='child') return {min:35,max:82,unit:'mg/dL'};
+  if(g==='Female') return {min:55,max:100,unit:'mg/dL'};
+  return {min:45,max:100,unit:'mg/dL'};
+}
+function getTGHint(g,a){
+  const ag=ageGroup(a);
+  if(ag==='child'||ag==='teen') return {min:40,max:90,unit:'mg/dL'};
+  return {min:40,max:175,unit:'mg/dL'};
+}
+function getHeightHint(g){
+  if(g==='Female') return {min:130,max:210,unit:'cm'};
+  return {min:140,max:220,unit:'cm'};
+}
+function getWeightHint(g){
+  if(g==='Female') return {min:35,max:200,unit:'kg'};
+  return {min:40,max:250,unit:'kg'};
+}
 
-            document.getElementById('step2').classList.remove('active');
-            document.getElementById('step1').classList.add('active');
-            document.getElementById('prog2').classList.remove('active');
-            document.getElementById('stepLabel').innerHTML = '<strong>Step 1</strong> of 2 — Personal & Lifestyle';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    </script>
+// ══════════════════════════════════════════════════════
+// HARD LIMITS
+// ══════════════════════════════════════════════════════
+const HARD = {
+  LDL:  {min:30, max:500},
+  HDL:  {min:20, max:150},
+  Triglycerides: {min:40, max:5000},
+  Fasting_Blood_Glucose: {min:50, max:1000},
+  avg_glucose_level: {min:55, max:600},
+  HbA1c: {min:3.8, max:16.0},
+  Systolic_BP: {min:70, max:260},
+  Diastolic_BP: {min:40, max:150},
+  height: {min:100, max:250},
+  weight: {min:25, max:300},
+  age: {min:1, max:120},
+};
+
+// ══════════════════════════════════════════════════════
+// ZONE CHECK: returns 1/2/3 and message
+// ══════════════════════════════════════════════════════
+function checkZone(id, val, hint, hard){
+  if(isNaN(val)) return {zone:null, msg:''};
+  if(val < hard.min || val > hard.max){
+    return {zone:3, msg:`Value is outside the maximum possible clinical range (${hard.min}–${hard.max} ${hint.unit}). Please re-enter.`};
+  }
+  if(val < hint.min || val > hint.max){
+    return {zone:2, msg:`This value is outside the typical range for your age and gender (${hint.min}–${hint.max} ${hint.unit}). Please verify before proceeding.`};
+  }
+  return {zone:1, msg:''};
+}
+
+// ══════════════════════════════════════════════════════
+// VALIDATE SINGLE FIELD ON BLUR
+// ══════════════════════════════════════════════════════
+function validateField(id){
+  const g=getGender(), a=getAge();
+  if(!g||!a) return;
+  const val = getVal(id);
+  let hint, hard, hintId, errId;
+
+  const hintMap = {
+    height: [getHeightHint(g), HARD.height, 'hint-height', 'err-height'],
+    weight: [getWeightHint(g), HARD.weight, 'hint-weight', 'err-weight'],
+    Systolic_BP: [getSBPHint(g,a), HARD.Systolic_BP, 'hint-sbp', 'err-sbp'],
+    Diastolic_BP: [getDBPHint(g,a), HARD.Diastolic_BP, 'hint-dbp', 'err-dbp'],
+    avg_glucose_level: [getAvgGlucHint(), HARD.avg_glucose_level, 'hint-avg-gluc', 'err-avg-gluc'],
+    Fasting_Blood_Glucose: [getFBGHint(), HARD.Fasting_Blood_Glucose, 'hint-fbg', 'err-fbg'],
+    HbA1c: [getHbA1cHint(), HARD.HbA1c, 'hint-hba1c', 'err-hba1c'],
+    LDL: [getLDLHint(g,a), HARD.LDL, 'hint-ldl', 'err-ldl'],
+    HDL: [getHDLHint(g,a), HARD.HDL, 'hint-hdl', 'err-hdl'],
+    Triglycerides: [getTGHint(g,a), HARD.Triglycerides, 'hint-tg', 'err-tg'],
+  };
+  if(!hintMap[id]) return;
+  [hint, hard, hintId, errId] = hintMap[id];
+
+  if(!isNaN(val)){
+    const res = checkZone(id, val, hint, hard);
+    setZone(id, res.zone);
+    if(res.zone===3){
+      setErr(errId, res.msg);
+      setHint(hintId, `Typical for your profile: ${hint.min}–${hint.max} ${hint.unit}`, true);
+    } else if(res.zone===2){
+      setErr(errId, '');
+      setHint(hintId, `Typical for your profile: ${hint.min}–${hint.max} ${hint.unit} — value outside typical range.`, true);
+    } else {
+      setErr(errId, '');
+      setHint(hintId, `Typical for your profile: ${hint.min}–${hint.max} ${hint.unit}`, false);
+    }
+  }
+
+  // Peds note for BP
+  if(id==='Systolic_BP'||id==='Diastolic_BP'){
+    const pedsId = id==='Systolic_BP'?'peds-sbp':'peds-dbp';
+    const pedsEl = document.getElementById(pedsId);
+    if(pedsEl) pedsEl.style.display = (a&&a<=17)?'block':'none';
+  }
+
+  // Recalculate derived
+  updateDerived();
+}
+
+// ══════════════════════════════════════════════════════
+// APPLY ALL HINTS (called when gender/age changes)
+// ══════════════════════════════════════════════════════
+function applyAllHints(){
+  const g=getGender(), a=getAge();
+  if(!g||!a) return;
+
+  const fields = {
+    'hint-height': getHeightHint(g),
+    'hint-weight': getWeightHint(g),
+    'hint-sbp': getSBPHint(g,a),
+    'hint-dbp': getDBPHint(g,a),
+    'hint-avg-gluc': getAvgGlucHint(),
+    'hint-fbg': getFBGHint(),
+    'hint-hba1c': getHbA1cHint(),
+    'hint-ldl': getLDLHint(g,a),
+    'hint-hdl': getHDLHint(g,a),
+    'hint-tg': getTGHint(g,a),
+  };
+  for(const [hid, h] of Object.entries(fields)){
+    setHint(hid, `Typical for your profile: ${h.min}–${h.max} ${h.unit}`);
+  }
+
+  // Re-validate already-filled fields
+  clinicalIds.forEach(id=>{
+    const el = document.getElementById(id);
+    if(el && el.value !== '') validateField(id);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+// DERIVED FIELDS
+// ══════════════════════════════════════════════════════
+function updateDerived(){
+  // BMI
+  const h = getVal('height'), w = getVal('weight');
+  const bmiBox = document.getElementById('bmi-box');
+  const bmiVal = document.getElementById('bmi-val');
+  const bmiNote = document.getElementById('bmi-note');
+  const bmiHidden = document.getElementById('bmi-hidden');
+  if(!isNaN(h) && !isNaN(w) && h>0 && w>0){
+    const bmi = w/((h/100)**2);
+    const bmiR = bmi.toFixed(1);
+    bmiVal.textContent = bmiR;
+    bmiHidden.value = bmiR;
+    let note='', warnClass=false;
+    if(bmi<16){note='⚠ Severe underweight — please verify.'; warnClass=true;}
+    else if(bmi<18.5){note='Below normal weight range.';}
+    else if(bmi<25){note='✓ Normal range.';}
+    else if(bmi<30){note='Overweight range.';}
+    else if(bmi<40){note='Obese range.';}
+    else{note='⚠ Severe obesity — please verify height & weight.'; warnClass=true;}
+    bmiNote.textContent=note;
+    bmiBox.className = warnClass?'derived-box warn-zone':'derived-box';
+  } else {
+    bmiVal.textContent='—'; bmiNote.textContent='Enter height and weight above';
+    bmiBox.className='derived-box'; bmiHidden.value='';
+  }
+
+  // Total Cholesterol (Friedewald)
+  const ldl=getVal('LDL'), hdl=getVal('HDL'), tg=getVal('Triglycerides');
+  const tcBox = document.getElementById('tc-box');
+  const tcVal = document.getElementById('tc-val');
+  const tcNote = document.getElementById('tc-note');
+  const tcHidden = document.getElementById('tc-hidden');
+  if(!isNaN(ldl)&&!isNaN(hdl)&&!isNaN(tg)){
+    const tc = ldl + hdl + (tg/5);
+    const tcR = tc.toFixed(1);
+    tcVal.textContent=tcR;
+    tcHidden.value=tcR;
+    let note='', warnClass=false;
+    if(tg>400){note='⚠ Friedewald equation unreliable (TG > 400). Lab-verified TC recommended.'; warnClass=true;}
+    else if(ldl<70){note='⚠ LDL < 70: Friedewald may be inaccurate.'; warnClass=true;}
+    else if(tc>300){note='⚠ Very high — please verify lipid values.'; warnClass=true;}
+    else if(tc<100){note='⚠ Unusually low — please verify inputs.'; warnClass=true;}
+    else{note='Friedewald equation: LDL + HDL + (TG/5)';}
+    tcNote.textContent=note;
+    tcBox.className=warnClass?'derived-box warn-zone':'derived-box';
+  } else {
+    tcVal.textContent='—'; tcNote.textContent='Enter LDL, HDL & Triglycerides below';
+    tcBox.className='derived-box'; tcHidden.value='';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CROSS-FIELD VALIDATION
+// ══════════════════════════════════════════════════════
+function runCrossFieldValidation(){
+  const blocks=[], warns=[];
+  const sbp=getVal('Systolic_BP'), dbp=getVal('Diastolic_BP');
+  const hba1c=getVal('HbA1c'), fbg=getVal('Fasting_Blood_Glucose');
+  const avgGluc=getVal('avg_glucose_level');
+  const ldl=getVal('LDL'), hdl=getVal('HDL'), tg=getVal('Triglycerides');
+  const h=getVal('height'), w=getVal('weight');
+  const hyp=document.getElementById('hypertension').value;
+  const diab=document.getElementById('diabetes_history').value;
+
+  // BP rules
+  if(!isNaN(sbp)&&!isNaN(dbp)){
+    if(dbp>=sbp) blocks.push('Diastolic BP cannot be greater than or equal to Systolic BP.');
+    else {
+      const pp=sbp-dbp;
+      if(pp<10) blocks.push('Pulse pressure is critically narrow ('+pp+' mmHg). Please re-verify both values.');
+      else if(pp<20) warns.push('Narrow pulse pressure ('+pp+' mmHg) detected. May indicate cardiac tamponade or aortic stenosis. Please verify.');
+      if(pp>100) warns.push('Wide pulse pressure ('+pp+' mmHg) detected. May indicate aortic regurgitation or arterial stiffness. Please verify.');
+    }
+    if(hyp==='0'&&sbp>=180) blocks.push('Crisis-level BP entered but hypertension history is marked No. Please re-verify this reading.');
+    if(hyp==='1'&&sbp<110) warns.push('Is this patient currently on antihypertensive medication? Hypertension history is Yes but SBP is '+sbp+' mmHg. Please confirm.');
+  }
+
+  // HbA1c / Glucose rules
+  if(!isNaN(fbg)&&!isNaN(hba1c)){
+    if(fbg>200&&hba1c<7.0) blocks.push('Contradictory values. A fasting glucose above 200 mg/dL sustained over weeks would produce HbA1c above 7.0%. Please re-verify.');
+    if(hba1c>=9.0&&fbg<150) blocks.push('Contradictory values. HbA1c ≥ 9% implies average glucose ~212 mg/dL over 3 months. A fasting glucose below 150 is inconsistent. Please re-verify.');
+    if(diab==='0'&&fbg>=126&&hba1c>=6.5) warns.push('These values meet the diagnostic criteria for diabetes, but diabetes history is marked No. This may be undiagnosed diabetes — please verify.');
+    if(diab==='1'&&fbg<100&&hba1c<6.5) warns.push('Values suggest well-controlled diabetes or possible remission. Please confirm this is accurate.');
+  }
+  if(!isNaN(hba1c)&&!isNaN(avgGluc)){
+    const eag = (28.7*hba1c)-46.7;
+    if(Math.abs(avgGluc-eag)>40) warns.push('Average glucose and HbA1c appear inconsistent. Expected avg glucose based on HbA1c '+hba1c+'% is '+eag.toFixed(0)+' mg/dL. Entered: '+avgGluc+' mg/dL. Please verify.');
+  }
+
+  // Cholesterol rules
+  if(!isNaN(ldl)&&!isNaN(hdl)&&!isNaN(tg)){
+    const tc=ldl+hdl+(tg/5);
+    if(tc>300) warns.push('Total cholesterol is very high ('+tc.toFixed(0)+' mg/dL). Please verify LDL, HDL, and triglyceride values.');
+    if(tc<100) warns.push('Total cholesterol is unusually low ('+tc.toFixed(0)+' mg/dL). Please verify inputs.');
+    if(tg>400) warns.push('Friedewald equation is unreliable at TG > 400 mg/dL. The calculated Total Cholesterol may be inaccurate. Lab-verified TC is recommended.');
+  }
+  if(!isNaN(ldl)&&ldl>190) warns.push('Very high LDL ('+ldl+' mg/dL) detected. Consider familial hypercholesterolaemia. Please verify.');
+  if(!isNaN(tg)&&tg>1000) warns.push('Extreme hypertriglyceridaemia ('+tg+' mg/dL). Please verify.');
+  if(!isNaN(hdl)&&hdl>100) warns.push('HDL > 100 mg/dL — possible in athletes or genetic conditions. Please verify.');
+
+  // BMI rules
+  if(!isNaN(h)&&!isNaN(w)&&h>0&&w>0){
+    const bmi=w/((h/100)**2);
+    if(bmi>40) warns.push('BMI '+bmi.toFixed(1)+' kg/m² is in the severe obesity range. Please confirm height and weight are correct.');
+    if(bmi<16) warns.push('BMI '+bmi.toFixed(1)+' kg/m² is in the severe underweight range. Please confirm height and weight are correct.');
+  }
+
+  return {blocks, warns};
+}
+
+// ══════════════════════════════════════════════════════
+// STEP NAVIGATION
+// ══════════════════════════════════════════════════════
+function goToStep2(){
+  const g=getGender(), a=getAge();
+  if(!g){ alert('Please select Gender first.'); document.getElementById('gender').focus(); return; }
+  if(!a||a<1||a>120){ alert('Please enter a valid Age (1–120).'); document.getElementById('age').focus(); return; }
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('step2').classList.add('active');
+  document.getElementById('prog2').classList.add('active');
+  document.getElementById('stepLabel').innerHTML='<strong>Step 2</strong> of 2 &mdash; Clinical Measurements';
+  applyAllHints();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goToStep1(){
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('prog2').classList.remove('active');
+  document.getElementById('stepLabel').innerHTML='<strong>Step 1</strong> of 2 &mdash; Personal &amp; Lifestyle';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ══════════════════════════════════════════════════════
+// FORM SUBMIT
+// ══════════════════════════════════════════════════════
+document.getElementById('mainForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  // 1. Check all zone-3 (hard block) per-field errors
+  const zone3Fields = document.querySelectorAll('.zone3');
+  const errVisible = document.querySelectorAll('.field-error.visible');
+  if(zone3Fields.length>0 || errVisible.length>0){
+    const msgs=[];
+    errVisible.forEach(el=>{ if(el.textContent) msgs.push(el.textContent); });
+    showHardBlocks(msgs.length?msgs:['One or more values are outside the allowable clinical range. Please correct the highlighted fields (red border).']);
+    return;
+  }
+
+  // 2. Run cross-field validation
+  const {blocks, warns} = runCrossFieldValidation();
+  if(blocks.length>0){
+    showHardBlocks(blocks);
+    return;
+  }
+
+  // 3. Soft warnings → show modal
+  if(warns.length>0){
+    openModal(warns);
+  } else {
+    this.submit();
+  }
+});
+
+function showHardBlocks(msgs){
+  const banner = document.getElementById('hardBlockBanner');
+  banner.innerHTML='<strong>&#128683; Cannot Submit — Please Correct:</strong><ul style="margin-top:8px;padding-left:20px;">'
+    + msgs.map(m=>'<li style="margin-bottom:4px;">'+m+'</li>').join('')
+    +'</ul>';
+  banner.classList.add('visible');
+  banner.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function openModal(warns){
+  const list = document.getElementById('modalWarnList');
+  list.innerHTML='';
+  warns.forEach(w=>{ const li=document.createElement('li'); li.textContent=w; list.appendChild(li); });
+  document.getElementById('modalConfirmChk').checked=false;
+  document.getElementById('warnModal').classList.add('open');
+  softWarnings=warns;
+}
+
+function closeModal(){
+  document.getElementById('warnModal').classList.remove('open');
+}
+
+function proceedWithWarnings(){
+  if(!document.getElementById('modalConfirmChk').checked){
+    alert('Please check the confirmation box to proceed.');
+    return;
+  }
+  closeModal();
+  document.getElementById('mainForm').submit();
+}
+
+// ══════════════════════════════════════════════════════
+// EVENT LISTENERS
+// ══════════════════════════════════════════════════════
+document.getElementById('gender').addEventListener('change', function(){
+  checkGate();
+  applyAllHints();
+  // clear hard block banner
+  document.getElementById('hardBlockBanner').classList.remove('visible');
+});
+
+document.getElementById('age').addEventListener('blur', function(){
+  const a=getVal('age');
+  if(!isNaN(a)){
+    if(a<1||a>120){ setZone('age',3); setErr('err-age','Age must be between 1 and 120 years.'); }
+    else{ setZone('age',1); setErr('err-age',''); }
+  }
+  checkGate();
+  document.getElementById('hardBlockBanner').classList.remove('visible');
+});
+
+clinicalIds.forEach(id=>{
+  const el=document.getElementById(id);
+  if(el){
+    el.addEventListener('blur',()=>validateField(id));
+    el.addEventListener('input',()=>{
+      updateDerived();
+      document.getElementById('hardBlockBanner').classList.remove('visible');
+    });
+  }
+});
+</script>
 </body>
-
 </html>

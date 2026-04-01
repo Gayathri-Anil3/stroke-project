@@ -1,8 +1,4 @@
--- ============================================================
---  Stroke Risk Prediction System – Supabase Schema v3
---  Run this AFTER supabase_schema_v2.sql in the Supabase SQL Editor
---  Adds: doctor_availability, appointments, admin_recommendations, prescriptions
--- ============================================================
+
 
 -- --------------------------------------------------------
 -- 1. DOCTOR_AVAILABILITY table
